@@ -34,7 +34,6 @@
     --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
     transition:--paper 9s ease,--paper-deep 9s ease;
   }
-  /* the light over the story: only a gentle warming and cooling of the same cream page */
   body.sky-dusk{--paper:#F6ECDD;--paper-deep:#EEDFC6}
   body.sky-night{--paper:#F1EBE2;--paper-deep:#E6DCCD}
   body.sky-predawn{--paper:#F0ECE6;--paper-deep:#E4DDD3}
@@ -84,9 +83,9 @@
     background:repeating-linear-gradient(transparent 0 38px,rgba(55,138,221,.22) 38px 39px);
     padding:6px 18px 10px;border-left:2px solid rgba(226,75,74,.45);margin:0 0 1.35em}
   .stark{font-size:24px;font-weight:500;text-align:center;margin:1.8em 0}
-  .card,.lnote{font-family:'Caveat',cursive;font-size:25px;text-align:center;color:var(--ink);background:var(--card);
+  .lnote{font-family:'Caveat',cursive;font-size:25px;text-align:center;color:var(--ink);background:var(--card);
     border:1px solid var(--marigold);padding:20px 16px;margin:0 auto 1.35em;max-width:380px;transform:rotate(-1.2deg)}
-  .card small,.lnote small{display:block;font-family:'Lora',serif;font-size:14px;color:var(--muted);margin-top:6px}
+  .lnote small{display:block;font-family:'Lora',serif;font-size:14px;color:var(--muted);margin-top:6px}
   .nm{transition:opacity 4s ease}
   .remembered .nm{opacity:1!important}
 
@@ -95,6 +94,46 @@
   .mg i:nth-child(2){background:var(--marigold-deep)}
 
   .locked{display:none}
+
+  .phone{display:flex;flex-direction:column;max-width:320px;margin:0 auto 1.35em;background:var(--card);
+    border:1px solid var(--paper-deep);border-radius:20px;padding:12px 14px 16px;font-family:var(--ui);font-size:15px;line-height:1.4}
+  .phone-head{text-align:center;font-size:13px;color:var(--muted);padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--paper-deep)}
+  .phone .st{opacity:0;transition:opacity .9s ease}
+  .phone .st.on{opacity:1}
+  .phone .old.on{opacity:.38}
+  .day{text-align:center;font-size:11px;color:var(--muted);margin:8px 0 2px}
+  .msg{max-width:70%;padding:6px 12px;border-radius:16px;margin:3px 0}
+  .msg.them{align-self:flex-start;background:var(--paper-deep);color:var(--ink);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;background:var(--blue);color:#FFF8EC;border-bottom-right-radius:4px}
+  .calllog{max-width:320px;margin:0 auto 1.35em;background:var(--card);border:1px solid var(--paper-deep);border-radius:16px;
+    padding:12px 16px;font-family:var(--ui);font-size:15px;line-height:1.4}
+  .call{display:flex;align-items:center;gap:12px;opacity:0;transition:opacity .9s ease}
+  .call.on{opacity:1}
+  .call.gone{opacity:.25;text-decoration:line-through;transition:opacity 2.5s ease}
+  .call-ic{color:var(--red);font-size:18px;width:20px;text-align:center}
+  .call-who{flex:1}
+  .call-who small{display:block;font-size:12px;color:var(--red)}
+  .call-time{font-size:12px;color:var(--muted)}
+  .blur{filter:blur(4px)}
+  .call-del{font-size:12px;color:var(--muted);text-align:center;margin-top:8px;opacity:0;transition:opacity 1.2s ease}
+  .call-del.on{opacity:1}
+
+  .flip{perspective:900px;max-width:380px;margin:0 auto 2em;padding-top:30px;position:relative}
+  .flip-inner{position:relative;display:block;width:100%;height:150px;border:0;background:none;padding:0;
+    transform-style:preserve-3d;transition:transform 1.4s ease;transform:rotate(-1.2deg)}
+  .flip.flipped .flip-inner{transform:rotate(-1.2deg) rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:var(--card);border:1px solid var(--marigold);padding:16px;
+    font-family:'Caveat',cursive;font-size:25px;color:var(--ink);line-height:1.3}
+  .face small{display:block;font-family:'Lora',serif;font-size:14px;color:var(--muted);margin-top:6px}
+  .face.back{transform:rotateY(180deg)}
+  .face.front::before{content:'';position:absolute;top:12px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid var(--marigold-deep)}
+  .face.front::after{content:'';position:absolute;top:-30px;left:50%;width:1.5px;height:47px;background:var(--marigold-deep)}
+  .marigold-row{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+  .marigold-row i{width:14px;height:14px;border-radius:50%;background:var(--marigold)}
+  .marigold-row i:nth-child(even){background:var(--marigold-deep)}
+  .tap{font-family:var(--ui);font-size:13px;color:var(--muted)}
+  .flip.flipped .tap{visibility:hidden}
 
   .door{display:flex;flex-direction:column;align-items:center;margin:1em 0 2em}
   .bell{width:92px;height:92px;border-radius:50%;border:2px solid var(--marigold-deep);background:var(--card);padding:10px}
@@ -109,7 +148,7 @@
     background:var(--paper);border:1px solid var(--marigold-deep);border-radius:40px;padding:14px 20px}
   .play:hover{background:var(--paper-deep)}
   .play .tri{width:0;height:0;border-left:12px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent}
-  .vl{opacity:0;transition:opacity 1.4s ease;margin:0 0 1em}
+  .vl{opacity:0;transition:opacity 1s ease;margin:0 0 1em}
   .vl.on{opacity:1}
   .vl.her{font-size:20px}
   .vl.nar{font-style:italic;color:var(--muted);font-size:16px}
@@ -125,22 +164,12 @@
   .time{font-family:var(--ui);font-size:15px;letter-spacing:1px;color:var(--red);text-align:center;margin:2em 0}
 
   .wait{display:flex;justify-content:center;gap:12px;margin:0 0 .4em}
-  .wait span{width:8px;height:8px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity .8s ease}
+  .wait span{width:8px;height:8px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity .5s ease}
   .wait span.on{opacity:1}
   .wait-label{text-align:center;font-family:var(--ui);font-size:13px;color:var(--muted);margin-bottom:2em}
-
-  .dogwrap{margin:1em 0 1.5em}
-  #dog{width:100%;max-width:420px;display:block;margin:0 auto}
-  #paw{transform-box:view-box;transform-origin:112px 128px;transition:transform 1.6s ease}
-  #dog.paw #paw{transform:rotate(11deg)}
-  #dog .eyeO{opacity:0;transition:opacity .6s ease}
-  #dog.awake .eyeO{opacity:1}
-  #dog.awake .eyeC{opacity:0}
-  #dog .zzz{transition:opacity 1s ease}
-  #dog.awake .zzz{opacity:0}
   .handbtn{display:block;margin:0 auto 2em}
 
-  .last{text-align:center;font-size:30px;font-style:italic;margin:2.5em 0 0;opacity:0;transition:opacity 5s ease 1.5s}
+  .last{text-align:center;font-size:30px;font-style:italic;margin:2.5em 0 0;opacity:0;transition:opacity 4s ease 1s}
   .last.in{opacity:1}
   .endbraid{margin:4em auto 0}
 
@@ -153,6 +182,7 @@
   #lamp.lit .glow{opacity:.28}
   #lamp .flame{transform-box:view-box;transform-origin:146px 52px;animation:flick 1.6s ease-in-out infinite}
   @keyframes flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06) rotate(-2deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
+  .lampcount{font-family:var(--ui);font-size:14px;color:var(--muted);margin:14px 0 0;min-height:1.4em}
   .notebox{display:none;max-width:420px;margin:1.5em auto 0;text-align:left}
   .notebox.on{display:block}
   .notebox textarea{width:100%;min-height:90px;font-family:'Lora',serif;font-size:17px;color:var(--ink);background:var(--card);
@@ -161,6 +191,7 @@
   .count{font-family:var(--ui);font-size:13px;color:var(--muted)}
   .err{font-family:var(--ui);font-size:13px;color:var(--red);min-height:1.3em;margin-top:6px}
   .privacy{font-family:var(--ui);font-size:12px;color:var(--muted);margin-top:8px}
+  .wall-label{font-family:var(--ui);font-size:13px;color:var(--muted);margin:3em 0 1em}
   #notes{margin-top:2em}
   .lnote:nth-child(even){transform:rotate(1.1deg)}
 
@@ -178,7 +209,7 @@
   @media (max-width:520px){body{font-size:17.5px}.notebook{font-size:23px}}
   @media (prefers-reduced-motion:reduce){
     body{transition:none}
-    .p,.fade,.vl,.last,.whisper,.nm,#paw,.braidline .knot{transition:none!important}
+    .p,.fade,.vl,.last,.whisper,.nm,.braidline .knot,.flip-inner,.phone .st,.call,.call-del{transition:none!important}
     .p,.fade,.last{opacity:1!important;transform:none!important}
     .bell.swing,#lamp .flame{animation:none}
   }
@@ -221,7 +252,16 @@
 <p class="p">In the margin of my chemistry notes there’s a drawing in her pen. Professor asleep, with a speech bubble: <em>zzz.</em> Everything else of her is gone. Nobody thought to erase this.</p>
 <p class="p">In the canteen Keisha pushes half her sandwich to my side of the table. I can’t remember the last time I ate. She keeps her hand on my shoulder and doesn’t say why. She doesn’t laugh anymore, not at anything, not even when the canteen worker drops a whole tray of chai. I notice it the way you notice a clock has stopped. When she gets up to leave she starts to say my name and stops halfway, like she’s checking it, then she says it right.</p>
 <p class="p">After the lecture, ma’am asks if I’ve been sleeping. I say yes. I haven’t. If I sleep I might wake up and forget her too.</p>
-<p class="p">There’s a day I can’t remember. A Tuesday. Somewhere in my phone there was a missed call from her that afternoon. I deleted it before I could see the time. I didn’t delete the voicemail. I haven’t opened it. I’ll open it tomorrow.</p>
+<p class="p">There’s a day I can’t remember. A Tuesday. Somewhere in my phone there was a missed call from her that afternoon. I deleted it before I could see the time.</p>
+<div class="calllog fade staged" role="group" aria-label="Call log: a missed call from Athena on Tuesday, deleted before the time was seen">
+  <div class="call">
+    <span class="call-ic" aria-hidden="true">↙</span>
+    <span class="call-who">Athena<small>Missed call</small></span>
+    <span class="call-time">Tue · <span class="blur">2:47 PM</span></span>
+  </div>
+  <div class="call-del">1 call deleted</div>
+</div>
+<p class="p">I didn’t delete the voicemail. I haven’t opened it. I’ll open it tomorrow.</p>
 
 <div class="mg" aria-hidden="true" data-scene="stair" data-sky="dusk"><i></i><i></i><i></i></div>
 
@@ -286,7 +326,19 @@
 <p class="p">I keep writing anyway. The bracelet slides loose on my wrist. The knot she tied too tight is coming undone.</p>
 <div class="p notebook">She had a small scar above her eyebrow from the time she fell off her cycle racing me down the lane. She sat on the rooftop wall more often than she needed to. When I asked her about the scar, she said something. I know she said something...</div>
 <p class="p">I write <em>she said</em> again and again down the page until the words go flat and stop meaning anything, just shapes. Downstairs someone turns on the news. I put my earphones in and turn the music up until I can’t hear it.</p>
-<p class="p">My phone buzzes. Keisha. <em>home?</em> She’s sent the same word every night this week. I write back <em>home.</em> She doesn’t send anything else. She just needs to know.</p>
+<p class="p">My phone buzzes. Keisha.</p>
+<div class="phone fade staged" role="group" aria-label="Messages with Keisha. Every night this week she sent home with a question mark, and every night the reply was home.">
+  <div class="phone-head">Keisha</div>
+  <div class="day st old">Earlier this week</div>
+  <div class="msg them st old">home?</div>
+  <div class="msg me st old">home.</div>
+  <div class="msg them st old">home?</div>
+  <div class="msg me st old">home.</div>
+  <div class="day st">Tonight</div>
+  <div class="msg them st">home?</div>
+  <div class="msg me st">home.</div>
+</div>
+<p class="p">She’s sent the same word every night this week. She doesn’t send anything else. She just needs to know.</p>
 <p class="p">Tomorrow I’ll go to the corner. She’ll be late. She’s always late.</p>
 <p class="p">I fall asleep at the desk with the pen still in my hand.</p>
 
@@ -295,7 +347,16 @@
 <p class="p">When I wake, the bracelet is lying on the notebook. The knot she tied too tight has given way in the night, the way knots do when no one is pulling the other end. Almost all blue now. I hold it to the window and there’s one red strand still caught in the weave, so faint I could be imagining it. I put it in my pocket. I can’t tie it alone.</p>
 <p class="p" data-scene="corner" data-sky="predawn">I go to the corner before the sun is up. Marigolds, a fresh string on top, still wet. The lamp burned down to a black thumbprint of soot. Professor asleep under the railing, half a biscuit beside his nose. He hasn’t touched it.</p>
 <p class="p">This time I take the card.</p>
-<div class="p card">For my <span class="nm">Athena</span>, who rang every bell twice.<small>a Tuesday</small></div>
+<div class="flip fade" id="flip">
+  <div class="marigold-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button class="flip-inner" id="flipBtn" aria-label="Turn the card over">
+    <span class="face front"><span class="tap">Turn it over</span></span>
+    <span class="face back">For my <span class="nm">Athena</span>, who rang every bell twice.<small>a Tuesday</small></span>
+  </button>
+</div>
+</div>
+
+<div id="partB2" class="locked">
 <p class="p">Aunty’s handwriting. I know it from years of tiffin notes. Underneath, smaller, a date. A Tuesday. I don’t need to check my phone to know which one.</p>
 <p class="p stark" data-dead data-sky="dawn"><span class="nm">Athena</span> is dead.</p>
 <p class="p">I say it to Professor, to the railing, to the cars starting up overhead. The words are so small. I thought saying them would break something, but nothing breaks. The flyover stays up. Professor doesn’t wake. Somewhere a pressure cooker whistles.</p>
@@ -358,27 +419,6 @@
 </div>
 
 <div id="partD" class="locked">
-<div class="dogwrap">
-  <svg id="dog" viewBox="0 0 320 150" role="img" aria-label="Professor, a street dog, lying under the railing with half a biscuit by his nose">
-    <line x1="0" y1="132" x2="320" y2="132" stroke="#BA7517" stroke-width="1.5"/>
-    <path d="M262 104 Q298 100 296 74" fill="none" stroke="#412402" stroke-width="10" stroke-linecap="round"/>
-    <path d="M262 104 Q298 100 296 74" fill="none" stroke="#D9A866" stroke-width="5.5" stroke-linecap="round"/>
-    <ellipse cx="185" cy="104" rx="85" ry="30" fill="#D9A866" stroke="#412402" stroke-width="2.5"/>
-    <path d="M222 118 Q256 124 270 132 L210 132 Q208 124 222 118Z" fill="#C9965A" stroke="#412402" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M150 128 Q170 134 190 132" fill="none" stroke="#412402" stroke-width="2"/>
-    <g id="paw"><path d="M114 114 Q82 120 54 123 Q42 125 44 131 L114 132 Z" fill="#D9A866" stroke="#412402" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M52 125 L52 131 M58 124 L58 131" stroke="#412402" stroke-width="1.5"/></g>
-    <circle cx="94" cy="84" r="30" fill="#D9A866" stroke="#412402" stroke-width="2.5"/>
-    <ellipse cx="64" cy="96" rx="20" ry="13" fill="#E8C58A" stroke="#412402" stroke-width="2.5"/>
-    <ellipse cx="46" cy="92" rx="5" ry="4" fill="#412402"/>
-    <path d="M104 58 Q128 54 120 88 Q108 78 104 58Z" fill="#A86E35" stroke="#412402" stroke-width="2" stroke-linejoin="round"/>
-    <path class="eyeC" d="M78 79 Q84 84 90 79" fill="none" stroke="#412402" stroke-width="2.5" stroke-linecap="round"/>
-    <circle class="eyeO" cx="84" cy="79" r="3.5" fill="#412402"/>
-    <rect x="12" y="122" width="18" height="10" rx="2" fill="#F5E2BF" stroke="#854F0B" stroke-width="1.5"/>
-    <circle cx="18" cy="127" r="1" fill="#854F0B"/><circle cx="24" cy="127" r="1" fill="#854F0B"/>
-    <text class="zzz" x="114" y="44" font-family="Caveat, cursive" font-size="24" fill="#854F0B">zzz</text>
-  </svg>
-</div>
 <p class="p">Professor wakes. I hold out my hand, the way she used to.</p>
 <button class="btn handbtn fade" id="hand">Hold out your hand</button>
 </div>
@@ -404,14 +444,17 @@
     <ellipse cx="78" cy="110" rx="56" ry="5" fill="#F5E2BF"/>
   </svg>
   <button class="btn primary" id="lightBtn">Light the lamp</button>
+  <p class="lampcount" id="lampCount" aria-live="polite"></p>
   <div class="notebox" id="noteBox">
     <label for="note" style="font-size:16px;color:var(--ink-soft)">Leave a few words by the lamp</label>
     <textarea id="note" maxlength="140" placeholder="Ring twice."></textarea>
     <div class="noterow"><span class="count" id="count">0/140</span><button class="btn" id="leave">Leave it here</button></div>
     <div class="err" id="err" role="alert"></div>
-    <p class="privacy">Your lamp and words stay on this device.</p>
+    <p class="privacy" id="privacy"></p>
   </div>
   <div id="notes"></div>
+  <p class="wall-label" id="wallLabel"></p>
+  <div id="wall"></div>
 </section>
 </div>
 
@@ -419,15 +462,17 @@
 </main>
 
 <script>
-/* ---------- settings you can change ---------- */
-// To add a recording later, put it next to this file and write its name here, e.g. 'voicemail.mp3'.
-// Leave it empty for a text-only voicemail.
+/* ================= settings you can change ================= */
+// Shared lamp wall (free Supabase project). Leave empty to keep lamps on each reader's device only.
+var SUPABASE_URL = '';   // e.g. 'https://abcd1234.supabase.co'
+var SUPABASE_KEY = '';   // your project's publishable (anon) key
+// Reader count (free GoatCounter account). Leave empty to switch it off.
+var GOATCOUNTER = '';    // e.g. 'theredthread' if your dashboard is theredthread.goatcounter.com
+// Voicemail recording, if you make one later, e.g. 'voicemail.mp3'. Leave empty for text only.
 var VOICEMAIL_SRC = '';
-// Seconds into the recording when each of the six voicemail lines should appear.
-var CUES = [0.9, 5.1, 7.7, 11.9, 14.3, 18.5];
-// When the eleven silent seconds begin, and how long they last.
-var HUM_AT = 20.7, HUM_LEN = 11;
-/* --------------------------------------------- */
+var CUES = [0.3, 2.0, 3.4, 5.2, 6.6, 8.2];
+var HUM_AT = 9.6, HUM_LEN = 11;
+/* =========================================================== */
 
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -438,6 +483,19 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   };
   function unlock(sel){ $(sel).classList.remove('locked'); }
+
+  /* ---------- reader count ---------- */
+  if(GOATCOUNTER && location.hash !== '#make-preview'){
+    var gs = document.createElement('script');
+    gs.async = true; gs.src = 'https://gc.zgo.at/count.js';
+    gs.setAttribute('data-goatcounter', 'https://' + GOATCOUNTER + '.goatcounter.com/count');
+    document.head.appendChild(gs);
+  }
+  var tracked = {};
+  function track(path, title){
+    if(tracked[path]) return; tracked[path] = true;
+    try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path:path, title:title, event:true }); }catch(e){}
+  }
 
   /* ---------- link preview image maker: open the page with #make-preview ---------- */
   if(location.hash === '#make-preview'){
@@ -475,7 +533,8 @@ var HUM_AT = 20.7, HUM_LEN = 11;
 
   /* her name fades the further the story goes, until it is said */
   $$('.nm').forEach(function(n){
-    var p = n.closest('.p'); var i = p ? +p.dataset.i : 0;
+    var p = n.closest('.p'); if(!p) return;
+    var i = +p.dataset.i;
     if(i < deadIdx) n.style.opacity = (1 - 0.82 * i / deadIdx).toFixed(2);
   });
 
@@ -486,6 +545,23 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     var pr = Math.min(1, maxSeen / restoreIdx);
     red.style.width = (50 * (1 - 0.97 * pr)) + '%';
     red.style.opacity = 1 - pr * 0.6;
+  }
+
+  /* phone moments */
+  function stage(el){
+    if(el.classList.contains('calllog')){
+      var row = el.querySelector('.call'), del = el.querySelector('.call-del');
+      if(reduce){ row.classList.add('on','gone'); del.classList.add('on'); return; }
+      setTimeout(function(){ row.classList.add('on'); }, 300);
+      setTimeout(function(){ row.classList.add('gone'); }, 2200);
+      setTimeout(function(){ del.classList.add('on'); }, 3000);
+      return;
+    }
+    var t = 0;
+    el.querySelectorAll('.st').forEach(function(s){
+      t += reduce ? 0 : (s.classList.contains('old') ? 220 : 900);
+      setTimeout(function(){ s.classList.add('on'); }, t);
+    });
   }
 
   /* reveal on scroll */
@@ -502,6 +578,9 @@ var HUM_AT = 20.7, HUM_LEN = 11;
       }
       if(el.hasAttribute('data-dead')) document.body.classList.add('remembered');
       if(el.id === 'waitp' && !waited){ waited = true; startWait(); }
+      if(el.classList.contains('staged')) stage(el);
+      if(el.classList.contains('lampsec')) loadShared();
+      if(el.id === 'last') track('finished', 'Read to the end');
     });
   },{ rootMargin:'0px 0px -10% 0px' });
   $$('.p,.fade,.last').forEach(function(el){ io.observe(el); });
@@ -515,7 +594,6 @@ var HUM_AT = 20.7, HUM_LEN = 11;
 
   /* ---------- soft piano ---------- */
   var soundOn = false, ctx = null, master = null, verb = null, scene = 'street', nextTimer = null;
-  // MIDI note numbers for each mood, and the pause range between notes in seconds
   var MOODS = {
     street:  { notes:[62,66,69,71,74,78], gap:[4,8] },
     college: { notes:[62,65,69,72,74],    gap:[6,11] },
@@ -589,10 +667,11 @@ var HUM_AT = 20.7, HUM_LEN = 11;
       if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
       if(vmAudio) vmAudio.pause();
     }
-    sndLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
+    sndLabel.textContent = soundOn ? 'Piano on' : 'Piano off';
     snd.setAttribute('aria-pressed', soundOn);
   }
   snd.addEventListener('click', function(){ setSound(!soundOn); });
+  sndLabel.textContent = 'Piano off';
   function begin(){ $('#story').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
   $('#withSound').addEventListener('click', function(){ setSound(true); begin(); });
   $('#silent').addEventListener('click', function(){ setSound(false); begin(); });
@@ -622,11 +701,21 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     else {
       bellHint.textContent = '';
       bell.setAttribute('aria-label', 'Doorbell, rung twice');
-      setTimeout(function(){ unlock('#partB'); }, reduce ? 100 : 1400);
+      track('rang-twice', 'Rang the bell twice');
+      setTimeout(function(){ unlock('#partB'); }, reduce ? 100 : 1000);
     }
   });
 
-  /* ---------- voicemail (the piano falls silent while it plays) ---------- */
+  /* ---------- the card on the marigolds ---------- */
+  var flip = $('#flip'), flipped = false;
+  $('#flipBtn').addEventListener('click', function(){
+    if(flipped) return; flipped = true;
+    flip.classList.add('flipped');
+    this.setAttribute('aria-label', 'The card reads: For my Athena, who rang every bell twice. A Tuesday.');
+    setTimeout(function(){ unlock('#partB2'); }, reduce ? 100 : 1400);
+  });
+
+  /* ---------- voicemail: the rest of the story opens as soon as the eleven seconds begin ---------- */
   var vmAudio = null, audioOK = false;
   if(VOICEMAIL_SRC){
     vmAudio = new Audio(); vmAudio.preload = 'auto';
@@ -635,7 +724,7 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     vmAudio.src = VOICEMAIL_SRC;
   }
   var lines = $$('#lines .vl'), hum = $('#hum'), fill = $('#fill'), secs = $('#secs'),
-      whisper = $('#whisper'), replay = $('#replay'), timers = [], tick = null, partCOpen = false;
+      whisper = $('#whisper'), replay = $('#replay'), timers = [], tick = null;
   function clearAll(){ timers.forEach(clearTimeout); timers = []; if(tick) clearInterval(tick); }
 
   function runVoicemail(){
@@ -654,6 +743,8 @@ var HUM_AT = 20.7, HUM_LEN = 11;
   }
   function startHum(useAudio){
     hum.classList.add('on');
+    unlock('#partC');
+    replay.classList.add('on');
     var dur = (reduce && !useAudio) ? 2000 : HUM_LEN * 1000, start = Date.now();
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       fill.style.transition = 'width ' + dur + 'ms linear'; fill.style.width = '100%';
@@ -662,30 +753,22 @@ var HUM_AT = 20.7, HUM_LEN = 11;
       var el = Date.now() - start, s = Math.min(11, Math.floor(el / dur * 11));
       secs.textContent = '0:' + (s < 10 ? '0' : '') + s;
       if(s >= 9) whisper.classList.add('on');
-      if(el >= dur){
-        clearInterval(tick); tick = null;
-        replay.classList.add('on'); setScene('end');
-        if(!partCOpen){
-          partCOpen = true; unlock('#partC');
-          setTimeout(function(){
-            $('#partC').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' });
-          }, 300);
-        }
-      }
+      if(el >= dur){ clearInterval(tick); tick = null; setScene('end'); }
     }, 200);
   }
-  $('#play').addEventListener('click', function(){ this.style.display = 'none'; runVoicemail(); });
+  $('#play').addEventListener('click', function(){
+    this.style.display = 'none'; track('played-voicemail', 'Played the voicemail'); runVoicemail();
+  });
   replay.addEventListener('click', function(){ if(vmAudio) vmAudio.pause(); runVoicemail(); });
 
   /* ---------- five minutes ---------- */
   function startWait(){
-    var dots = $$('#wait span'), n = 0, step = reduce ? 150 : 1100;
+    var dots = $$('#wait span'), n = 0, step = reduce ? 100 : 550;
     var t = setInterval(function(){
       if(n < dots.length){ dots[n].classList.add('on'); n++; return; }
       clearInterval(t);
       $('#waitLabel').textContent = 'five minutes';
       unlock('#partD');
-      setTimeout(function(){ $('#dog').classList.add('awake'); }, reduce ? 50 : 1500);
     }, step);
   }
 
@@ -693,35 +776,85 @@ var HUM_AT = 20.7, HUM_LEN = 11;
   var handDone = false;
   $('#hand').addEventListener('click', function(){
     if(handDone) return; handDone = true;
-    this.textContent = '…';
-    $('#dog').classList.add('awake', 'paw');
-    var btn = this;
-    setTimeout(function(){ btn.style.display = 'none'; unlock('#partE'); }, reduce ? 100 : 2000);
+    this.style.display = 'none';
+    unlock('#partE');
   });
 
-  /* ---------- light a lamp ---------- */
-  var lamp = $('#lamp'), lightBtn = $('#lightBtn'), noteBox = $('#noteBox'),
-      note = $('#note'), err = $('#err'), count = $('#count'), notesWrap = $('#notes');
+  /* ---------- light a lamp (shared wall when Supabase is set up) ---------- */
+  var shared = !!(SUPABASE_URL && SUPABASE_KEY), sharedLoaded = false, lampN = null, wallNotes = [];
+  var lamp = $('#lamp'), lightBtn = $('#lightBtn'), noteBox = $('#noteBox'), note = $('#note'),
+      err = $('#err'), count = $('#count'), notesWrap = $('#notes'), wall = $('#wall');
   var notes = store.get('rt-notes', []);
+  $('#privacy').textContent = shared
+    ? 'Your words will appear for other readers once they’re approved.'
+    : 'Your lamp and words stay on this device.';
+
+  function api(path, opts){
+    opts = opts || {};
+    var h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+    if(opts.minimal) h['Prefer'] = 'return=minimal';
+    return fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + path, { method: opts.method || 'GET', headers: h, body: opts.body });
+  }
+  function showCount(n){
+    lampN = n;
+    $('#lampCount').textContent = n === 1 ? 'One lamp has been lit for her.' : n.toLocaleString() + ' lamps have been lit for her.';
+  }
+  function loadShared(){
+    if(!shared || sharedLoaded) return; sharedLoaded = true;
+    api('rpc/lamp_count', { method:'POST', body:'{}' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(n){ if(n !== null && !isNaN(+n)) showCount(+n); })
+      .catch(function(){});
+    api('lamps?select=note,created_at&kind=eq.note&approved=eq.true&order=created_at.desc&limit=60')
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rows){ wallNotes = rows || []; renderWall(); renderNotes(); })
+      .catch(function(){});
+  }
   function light(){
     lamp.classList.add('lit'); lightBtn.textContent = 'The lamp is lit'; noteBox.classList.add('on');
   }
   if(store.get('rt-lamp', false)) light();
-  lightBtn.addEventListener('click', function(){ light(); store.set('rt-lamp', true); });
+  lightBtn.addEventListener('click', function(){
+    var first = !store.get('rt-lamp', false);
+    light(); store.set('rt-lamp', true);
+    if(!first) return;
+    track('lit-lamp', 'Lit a lamp');
+    if(shared){
+      api('lamps', { method:'POST', minimal:true, body: JSON.stringify({ kind:'lamp' }) })
+        .then(function(r){ if(r.ok && lampN !== null) showCount(lampN + 1); })
+        .catch(function(){});
+    }
+  });
   note.addEventListener('input', function(){ err.textContent = ''; count.textContent = note.value.length + '/140'; });
   $('#leave').addEventListener('click', function(){
     var t = note.value.trim();
     if(!t){ err.textContent = 'Write a few words first.'; note.focus(); return; }
-    notes.push({ t:t, d:new Date().toLocaleDateString() });
+    notes.push({ t:t, d:new Date().toLocaleDateString(), pending:shared });
     store.set('rt-notes', notes);
+    if(shared){
+      api('lamps', { method:'POST', minimal:true, body: JSON.stringify({ kind:'note', note:t }) }).catch(function(){});
+    }
     note.value = ''; count.textContent = '0/140'; renderNotes();
   });
+  function card(text, small){
+    var c = document.createElement('div'); c.className = 'lnote'; c.textContent = text;
+    var s = document.createElement('small'); s.textContent = small; c.appendChild(s);
+    return c;
+  }
   function renderNotes(){
     notesWrap.innerHTML = '';
+    var onWall = wallNotes.map(function(w){ return w.note; });
     notes.forEach(function(n){
-      var c = document.createElement('div'); c.className = 'lnote'; c.textContent = n.t;
-      var s = document.createElement('small'); s.textContent = n.d; c.appendChild(s);
-      notesWrap.appendChild(c);
+      if(onWall.indexOf(n.t) > -1) return;
+      notesWrap.appendChild(card(n.t, n.pending ? 'Only you can see this until it’s approved.' : n.d));
+    });
+  }
+  function renderWall(){
+    wall.innerHTML = '';
+    $('#wallLabel').textContent = wallNotes.length ? 'Left by other readers' : '';
+    wallNotes.forEach(function(w){
+      var d = w.created_at ? new Date(w.created_at).toLocaleDateString() : '';
+      wall.appendChild(card(w.note, d));
     });
   }
   renderNotes();
