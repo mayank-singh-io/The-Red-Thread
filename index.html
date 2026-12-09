@@ -163,17 +163,20 @@
   .replay.on{display:block}
   .time{font-family:var(--ui);font-size:15px;letter-spacing:1px;color:var(--red);text-align:center;margin:2em 0}
 
-  .wait{display:flex;justify-content:center;gap:12px;margin:0 0 .4em}
-  .wait span{width:8px;height:8px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity .5s ease}
-  .wait span.on{opacity:1}
-  .wait-label{text-align:center;font-family:var(--ui);font-size:13px;color:var(--muted);margin-bottom:2em}
+  .wait{display:flex;justify-content:center;gap:18px;margin:4em 0 .8em}
+  .wait span{width:7px;height:7px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity 1.4s ease}
+  .wait span.on{opacity:.8}
+  .wait-label{text-align:center;font-family:var(--ui);font-size:12px;color:var(--muted);margin-bottom:2em;opacity:0;transition:opacity 2s ease}
+  .wait-label.on{opacity:.7}
+  .gap-s{height:28vh}
+  .gap-l{height:75vh}
   .handbtn{display:block;margin:0 auto 2em}
 
-  .last{text-align:center;font-size:30px;font-style:italic;margin:2.5em 0 0;opacity:0;transition:opacity 4s ease 1s}
+  .last{text-align:center;font-size:30px;font-style:italic;margin:0;opacity:0;transition:opacity 5s ease .6s}
   .last.in{opacity:1}
-  .endbraid{margin:4em auto 0}
+  .endbraid{margin:6em auto 0}
 
-  .lampsec{margin-top:6em;text-align:center}
+  .lampsec{margin-top:90vh;text-align:center}
   .lampsec h2{font-weight:500;font-size:22px;margin:0 0 6px}
   .lampsec .sub{font-size:16px;color:var(--ink-soft);margin:0 0 1.5em}
   #lamp{width:200px;display:block;margin:0 auto 1em}
@@ -209,7 +212,7 @@
   @media (max-width:520px){body{font-size:17.5px}.notebook{font-size:23px}}
   @media (prefers-reduced-motion:reduce){
     body{transition:none}
-    .p,.fade,.vl,.last,.whisper,.nm,.braidline .knot,.flip-inner,.phone .st,.call,.call-del{transition:none!important}
+    .p,.fade,.vl,.last,.whisper,.nm,.braidline .knot,.flip-inner,.phone .st,.call,.call-del,.wait span,.wait-label{transition:none!important}
     .p,.fade,.last{opacity:1!important;transform:none!important}
     .bell.swing,#lamp .flame{animation:none}
   }
@@ -218,7 +221,7 @@
 <body>
 
 <div class="thread" id="thread" aria-hidden="true"><div class="r"></div><div class="b"></div></div>
-<button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Sound off</span></button>
+<button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Piano off</span></button>
 
 <main>
 
@@ -412,20 +415,24 @@
 <p class="p">I play it again. And again. I learn where she breathes. I never learn what she said.</p>
 <p class="p">The twelfth time, in the eleven seconds, I answer her.</p>
 <p class="p">“I’m listening,” I say. “I’m here. Talk to me properly.”</p>
-<p class="p" data-scene="end">The city hums.</p>
+<p class="p" data-scene="silence">The city hums.</p>
 <p class="p" id="waitp">Then I wait five minutes. She was never more than five minutes.</p>
 <div class="wait" id="wait" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-<div class="wait-label" id="waitLabel">&nbsp;</div>
+<div class="wait-label" id="waitLabel">five minutes</div>
 </div>
 
 <div id="partD" class="locked">
+<div class="gap-s" aria-hidden="true"></div>
 <p class="p">Professor wakes. I hold out my hand, the way she used to.</p>
 <button class="btn handbtn fade" id="hand">Hold out your hand</button>
 </div>
 
 <div id="partE" class="locked">
+<div class="gap-s" aria-hidden="true"></div>
 <p class="p">He puts his paw in it. Only a little.</p>
+<div class="gap-s" aria-hidden="true"></div>
 <p class="p">I turn around to tell her.</p>
+<div class="gap-l" aria-hidden="true"></div>
 <p class="last" id="last">It counts…</p>
 <div class="braid endbraid fade" aria-hidden="true"><span style="background:var(--red)"></span><span style="background:var(--blue)"></span></div>
 
@@ -580,7 +587,7 @@ var HUM_AT = 9.6, HUM_LEN = 11;
       if(el.id === 'waitp' && !waited){ waited = true; startWait(); }
       if(el.classList.contains('staged')) stage(el);
       if(el.classList.contains('lampsec')) loadShared();
-      if(el.id === 'last') track('finished', 'Read to the end');
+      if(el.id === 'last'){ track('finished', 'Read to the end'); lastNote(); }
     });
   },{ rootMargin:'0px 0px -10% 0px' });
   $$('.p,.fade,.last').forEach(function(el){ io.observe(el); });
@@ -603,7 +610,8 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     metro:   { notes:[57,62,65,69],       gap:[7,12] },
     night:   { notes:[50,57,62,65],       gap:[9,15] },
     voicemail: null,
-    end:     { notes:[62,66,69,74,78,81], gap:[4,7] }
+    silence: null,
+    end:     { notes:[62,66,69,74,78,81], gap:[6,10] }
   };
   function hz(n){ return 440 * Math.pow(2, (n - 69) / 12); }
   function makeVerb(){
@@ -624,13 +632,13 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     [[1,1],[2,.3],[3,.08],[4,.03]].forEach(function(p){
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = f * p[0]; g.gain.value = p[1];
-      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 6);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 7);
     });
     lp.connect(out); out.connect(master); out.connect(verb);
     out.gain.setValueAtTime(0, t);
     out.gain.linearRampToValueAtTime(vel, t + 0.015);
-    out.gain.exponentialRampToValueAtTime(vel * 0.3, t + 0.8);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+    out.gain.exponentialRampToValueAtTime(vel * 0.3, t + 0.9);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
   }
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
   function schedule(){
@@ -656,6 +664,17 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     return true;
   }
   function setScene(n){ if(n in MOODS) scene = n; }
+  var lastPlayed = false;
+  function lastNote(){
+    if(lastPlayed) return; lastPlayed = true;
+    if(!soundOn || !ctx) return;
+    setTimeout(function(){
+      if(!soundOn) return;
+      playNote(62, 0.11);
+      playNote(69, 0.06, ctx.currentTime + 1.4);
+      setTimeout(function(){ setScene('end'); }, 12000);
+    }, 1200);
+  }
   var snd = $('#snd'), sndLabel = $('#sndLabel');
   function setSound(on){
     if(on && initAudio()){
@@ -671,7 +690,6 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     snd.setAttribute('aria-pressed', soundOn);
   }
   snd.addEventListener('click', function(){ setSound(!soundOn); });
-  sndLabel.textContent = 'Piano off';
   function begin(){ $('#story').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
   $('#withSound').addEventListener('click', function(){ setSound(true); begin(); });
   $('#silent').addEventListener('click', function(){ setSound(false); begin(); });
@@ -753,7 +771,7 @@ var HUM_AT = 9.6, HUM_LEN = 11;
       var el = Date.now() - start, s = Math.min(11, Math.floor(el / dur * 11));
       secs.textContent = '0:' + (s < 10 ? '0' : '') + s;
       if(s >= 9) whisper.classList.add('on');
-      if(el >= dur){ clearInterval(tick); tick = null; setScene('end'); }
+      if(el >= dur){ clearInterval(tick); tick = null; }
     }, 200);
   }
   $('#play').addEventListener('click', function(){
@@ -761,14 +779,15 @@ var HUM_AT = 9.6, HUM_LEN = 11;
   });
   replay.addEventListener('click', function(){ if(vmAudio) vmAudio.pause(); runVoicemail(); });
 
-  /* ---------- five minutes ---------- */
+  /* ---------- five minutes, felt ---------- */
   function startWait(){
-    var dots = $$('#wait span'), n = 0, step = reduce ? 100 : 550;
+    setScene('silence');
+    var dots = $$('#wait span'), n = 0, step = reduce ? 100 : 1500;
     var t = setInterval(function(){
       if(n < dots.length){ dots[n].classList.add('on'); n++; return; }
       clearInterval(t);
-      $('#waitLabel').textContent = 'five minutes';
-      unlock('#partD');
+      $('#waitLabel').classList.add('on');
+      setTimeout(function(){ unlock('#partD'); }, reduce ? 0 : 1200);
     }, step);
   }
 
