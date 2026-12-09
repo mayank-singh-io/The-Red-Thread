@@ -60,6 +60,24 @@
   .snd .led{width:8px;height:8px;border-radius:50%;background:#B4B2A9}
   .snd[aria-pressed="true"] .led{background:var(--marigold)}
 
+  /* guidance: glow, hints, scroll cue */
+  .breathe{animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(239,159,39,0)}50%{box-shadow:0 0 0 8px rgba(239,159,39,.3)}}
+  .tap-hint{font-family:var(--ui);font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0;min-height:1.4em;transition:opacity .6s ease}
+  .tap-hint.gone{opacity:0}
+  .cue{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font-family:var(--ui);font-size:22px;line-height:1;
+    color:var(--marigold-deep);opacity:0;pointer-events:none;transition:opacity .8s ease;z-index:9}
+  .cue.on{opacity:.85;animation:cuebob 1.8s ease-in-out infinite}
+  @keyframes cuebob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+
+  /* the sentence that is the gesture */
+  .gest{all:unset;display:inline;cursor:pointer;color:var(--ink);font:inherit;border-radius:4px;padding:0 2px;
+    text-decoration:underline;text-decoration-color:rgba(186,117,23,.5);text-underline-offset:4px;
+    -webkit-tap-highlight-color:transparent;animation:gesture 2.6s ease-in-out infinite}
+  .gest:focus-visible{outline:2px solid var(--marigold-deep);outline-offset:2px}
+  .gest.used{animation:none;text-decoration:none;cursor:default;background:transparent}
+  @keyframes gesture{0%,100%{background:rgba(239,159,39,0)}50%{background:rgba(239,159,39,.22)}}
+
   main{max-width:640px;margin:0 auto;padding:0 24px 20vh}
 
   .cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:60px 0}
@@ -118,7 +136,7 @@
   .call-del{font-size:12px;color:var(--muted);text-align:center;margin-top:8px;opacity:0;transition:opacity 1.2s ease}
   .call-del.on{opacity:1}
 
-  .flip{perspective:900px;max-width:380px;margin:0 auto 2em;padding-top:30px;position:relative}
+  .flip{perspective:900px;max-width:380px;margin:0 auto 1em;padding-top:30px;position:relative}
   .flip-inner{position:relative;display:block;width:100%;height:150px;border:0;background:none;padding:0;
     transform-style:preserve-3d;transition:transform 1.4s ease;transform:rotate(-1.2deg)}
   .flip.flipped .flip-inner{transform:rotate(-1.2deg) rotateY(180deg)}
@@ -132,15 +150,13 @@
   .marigold-row{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:4px}
   .marigold-row i{width:14px;height:14px;border-radius:50%;background:var(--marigold)}
   .marigold-row i:nth-child(even){background:var(--marigold-deep)}
-  .tap{font-family:var(--ui);font-size:13px;color:var(--muted)}
-  .flip.flipped .tap{visibility:hidden}
+  .cardwrap{margin-bottom:2em}
 
   .door{display:flex;flex-direction:column;align-items:center;margin:1em 0 2em}
   .bell{width:92px;height:92px;border-radius:50%;border:2px solid var(--marigold-deep);background:var(--card);padding:10px}
   .bell svg{width:100%;height:100%;display:block}
   .bell.swing{animation:ring .5s ease}
   @keyframes ring{20%{transform:rotate(-9deg)}45%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}100%{transform:none}}
-  .bell-hint{font-family:var(--ui);font-size:14px;color:var(--muted);margin-top:12px;min-height:1.4em}
 
   .vm{background:var(--card);border:1px solid var(--marigold);border-radius:14px;padding:26px 24px;margin:2em 0}
   .vm-head{font-family:var(--ui);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:18px}
@@ -148,6 +164,8 @@
     background:var(--paper);border:1px solid var(--marigold-deep);border-radius:40px;padding:14px 20px}
   .play:hover{background:var(--paper-deep)}
   .play .tri{width:0;height:0;border-left:12px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .vmprog{display:none;margin-bottom:16px}
+  .vmprog.on{display:block}
   .vl{opacity:0;transition:opacity 1s ease;margin:0 0 1em}
   .vl.on{opacity:1}
   .vl.her{font-size:20px}
@@ -164,13 +182,13 @@
   .time{font-family:var(--ui);font-size:15px;letter-spacing:1px;color:var(--red);text-align:center;margin:2em 0}
 
   .wait{display:flex;justify-content:center;gap:18px;margin:4em 0 .8em}
-  .wait span{width:7px;height:7px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity 1.4s ease}
-  .wait span.on{opacity:.8}
-  .wait-label{text-align:center;font-family:var(--ui);font-size:12px;color:var(--muted);margin-bottom:2em;opacity:0;transition:opacity 2s ease}
-  .wait-label.on{opacity:.7}
+  .wait span{width:7px;height:7px;border-radius:50%;background:var(--marigold);opacity:.15;transition:opacity 1.4s ease}
+  .wait span.on{opacity:.85}
+  .waitbar{width:140px;height:2px;background:var(--paper-deep);margin:0 auto 10px;border-radius:2px;overflow:hidden}
+  .waitbar div{height:100%;width:0;background:var(--marigold-deep)}
+  .wait-label{text-align:center;font-family:var(--ui);font-size:12px;color:var(--muted);margin-bottom:2em;opacity:.7;font-style:italic}
   .gap-s{height:28vh}
   .gap-l{height:75vh}
-  .handbtn{display:block;margin:0 auto 2em}
 
   .last{text-align:center;font-size:30px;font-style:italic;margin:0;opacity:0;transition:opacity 5s ease .6s}
   .last.in{opacity:1}
@@ -212,9 +230,9 @@
   @media (max-width:520px){body{font-size:17.5px}.notebook{font-size:23px}}
   @media (prefers-reduced-motion:reduce){
     body{transition:none}
-    .p,.fade,.vl,.last,.whisper,.nm,.braidline .knot,.flip-inner,.phone .st,.call,.call-del,.wait span,.wait-label{transition:none!important}
+    .p,.fade,.vl,.last,.whisper,.nm,.braidline .knot,.flip-inner,.phone .st,.call,.call-del,.wait span{transition:none!important}
     .p,.fade,.last{opacity:1!important;transform:none!important}
-    .bell.swing,#lamp .flame{animation:none}
+    .bell.swing,#lamp .flame,.breathe,.cue.on,.gest{animation:none}
   }
 </style>
 </head>
@@ -222,6 +240,7 @@
 
 <div class="thread" id="thread" aria-hidden="true"><div class="r"></div><div class="b"></div></div>
 <button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Piano off</span></button>
+<div class="cue" id="cue" aria-hidden="true">↓</div>
 
 <main>
 
@@ -271,7 +290,7 @@
 <p class="p">On the fourth day I go to her building. Fourth floor, the door with the peacock-shaped bell she always rang twice to annoy me. My hand is shaking.</p>
 
 <div class="door fade">
-  <button class="bell" id="bell" aria-label="Doorbell. Ring it twice.">
+  <button class="bell breathe" id="bell" aria-label="Doorbell. Tap it twice.">
     <svg viewBox="0 0 80 80" aria-hidden="true">
       <path d="M40 4 Q66 20 70 46 Q70 74 40 76 Q10 74 10 46 Q14 20 40 4Z" fill="#0F6E56"/>
       <ellipse cx="40" cy="48" rx="22" ry="24" fill="#EF9F27"/>
@@ -280,7 +299,7 @@
       <circle cx="37" cy="48" r="2.5" fill="#E6F1FB"/>
     </svg>
   </button>
-  <div class="bell-hint" id="bellHint">Ring twice.</div>
+  <div class="tap-hint" id="bellHint">Tap the bell twice</div>
 </div>
 </div>
 
@@ -350,12 +369,15 @@
 <p class="p">When I wake, the bracelet is lying on the notebook. The knot she tied too tight has given way in the night, the way knots do when no one is pulling the other end. Almost all blue now. I hold it to the window and there’s one red strand still caught in the weave, so faint I could be imagining it. I put it in my pocket. I can’t tie it alone.</p>
 <p class="p" data-scene="corner" data-sky="predawn">I go to the corner before the sun is up. Marigolds, a fresh string on top, still wet. The lamp burned down to a black thumbprint of soot. Professor asleep under the railing, half a biscuit beside his nose. He hasn’t touched it.</p>
 <p class="p">This time I take the card.</p>
-<div class="flip fade" id="flip">
-  <div class="marigold-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <button class="flip-inner" id="flipBtn" aria-label="Turn the card over">
-    <span class="face front"><span class="tap">Turn it over</span></span>
-    <span class="face back">For my <span class="nm">Athena</span>, who rang every bell twice.<small>a Tuesday</small></span>
-  </button>
+<div class="cardwrap fade">
+  <div class="flip" id="flip">
+    <div class="marigold-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="flip-inner" id="flipBtn" aria-label="Tap the card to turn it over">
+      <span class="face front breathe" id="cardFront"></span>
+      <span class="face back">For my <span class="nm">Athena</span>, who rang every bell twice.<small>a Tuesday</small></span>
+    </button>
+  </div>
+  <div class="tap-hint" id="cardHint">Tap the card to turn it over</div>
 </div>
 </div>
 
@@ -390,7 +412,12 @@
 
 <section class="vm fade" aria-label="Voicemail">
   <div class="vm-head"><span>Voicemail</span><span>Athena</span></div>
-  <button class="play" id="play"><span class="tri" aria-hidden="true"></span>1 new voicemail</button>
+  <button class="play breathe" id="play"><span class="tri" aria-hidden="true"></span>1 new voicemail</button>
+  <div class="tap-hint" id="playHint">Tap to listen</div>
+  <div class="vmprog" id="vmprog">
+    <div class="bar"><div id="vfill"></div></div>
+    <div class="hum-label"><span>playing…</span><span></span></div>
+  </div>
   <div id="lines" aria-live="polite">
     <p class="vl her">“Hi. It’s me. Ugh, you’re in your exam, I forgot, I’m so stupid. Don’t call back. Focus.”</p>
     <p class="vl nar">A breath. Wind, the way it sounds up high.</p>
@@ -418,16 +445,14 @@
 <p class="p" data-scene="silence">The city hums.</p>
 <p class="p" id="waitp">Then I wait five minutes. She was never more than five minutes.</p>
 <div class="wait" id="wait" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-<div class="wait-label" id="waitLabel">five minutes</div>
+<div class="waitbar" aria-hidden="true"><div id="wfill"></div></div>
+<div class="wait-label" id="waitLabel">waiting…</div>
 </div>
 
 <div id="partD" class="locked">
 <div class="gap-s" aria-hidden="true"></div>
-<p class="p">Professor wakes. I hold out my hand, the way she used to.</p>
-<button class="btn handbtn fade" id="hand">Hold out your hand</button>
-</div>
-
-<div id="partE" class="locked">
+<p class="p">Professor wakes. <button class="gest" id="hand">I hold out my hand</button>, the way she used to.</p>
+<div class="tap-hint" id="handHint">tap the words</div>
 <div class="gap-s" aria-hidden="true"></div>
 <p class="p">He puts his paw in it. Only a little.</p>
 <div class="gap-s" aria-hidden="true"></div>
@@ -489,7 +514,24 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     get:function(k,d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
     set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   };
-  function unlock(sel){ $(sel).classList.remove('locked'); }
+
+  /* ---------- continue cue: arrow + gentle scroll after each moment ---------- */
+  var cue = $('#cue'), cueBase = null, cueTimer = null;
+  function hideCue(){ cue.classList.remove('on'); cueBase = null; clearTimeout(cueTimer); }
+  window.addEventListener('scroll', function(){
+    if(cueBase !== null && window.scrollY > cueBase + 60) hideCue();
+  }, { passive:true });
+  function nudge(noScroll){
+    clearTimeout(cueTimer); cueBase = null;
+    cue.classList.add('on');
+    if(!noScroll && !reduce){
+      setTimeout(function(){ window.scrollBy({ top: Math.round(window.innerHeight * 0.35), behavior:'smooth' }); }, 350);
+    }
+    setTimeout(function(){ cueBase = window.scrollY; }, noScroll ? 50 : 1500);
+    cueTimer = setTimeout(hideCue, 9000);
+  }
+  function unlock(sel, noScroll){ $(sel).classList.remove('locked'); nudge(noScroll); }
+  function done(btn, hint){ if(btn) btn.classList.remove('breathe'); if(hint) hint.classList.add('gone'); }
 
   /* ---------- reader count ---------- */
   if(GOATCOUNTER && location.hash !== '#make-preview'){
@@ -720,7 +762,7 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     bell.classList.remove('swing'); void bell.offsetWidth; bell.classList.add('swing');
     if(rings === 1){ bellHint.textContent = 'Once more.'; }
     else {
-      bellHint.textContent = '';
+      done(bell, bellHint);
       bell.setAttribute('aria-label', 'Doorbell, rung twice');
       track('rang-twice', 'Rang the bell twice');
       setTimeout(function(){ unlock('#partB'); }, reduce ? 100 : 1000);
@@ -732,11 +774,12 @@ var HUM_AT = 9.6, HUM_LEN = 11;
   $('#flipBtn').addEventListener('click', function(){
     if(flipped) return; flipped = true;
     flip.classList.add('flipped');
+    done($('#cardFront'), $('#cardHint'));
     this.setAttribute('aria-label', 'The card reads: For my Athena, who rang every bell twice. A Tuesday.');
     setTimeout(function(){ unlock('#partB2'); }, reduce ? 100 : 1400);
   });
 
-  /* ---------- voicemail: the rest of the story opens as soon as the eleven seconds begin ---------- */
+  /* ---------- voicemail ---------- */
   var vmAudio = null, audioOK = false;
   if(VOICEMAIL_SRC){
     vmAudio = new Audio(); vmAudio.preload = 'auto';
@@ -745,7 +788,8 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     vmAudio.src = VOICEMAIL_SRC;
   }
   var lines = $$('#lines .vl'), hum = $('#hum'), fill = $('#fill'), secs = $('#secs'),
-      whisper = $('#whisper'), replay = $('#replay'), timers = [], tick = null;
+      whisper = $('#whisper'), replay = $('#replay'), vmprog = $('#vmprog'), vfill = $('#vfill'),
+      timers = [], tick = null, partCOpen = false;
   function clearAll(){ timers.forEach(clearTimeout); timers = []; if(tick) clearInterval(tick); }
 
   function runVoicemail(){
@@ -756,16 +800,23 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     setScene('voicemail');
     var useAudio = soundOn && audioOK;
     var scale = (!useAudio && reduce) ? 0.15 : 1;
+    var total = HUM_AT * 1000 * scale;
+    vmprog.classList.add('on');
+    vfill.style.transition = 'none'; vfill.style.width = '0';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      vfill.style.transition = 'width ' + total + 'ms linear'; vfill.style.width = '100%';
+    }); });
     if(useAudio){ vmAudio.currentTime = 0; vmAudio.play().catch(function(){}); }
     lines.forEach(function(l,i){
       timers.push(setTimeout(function(){ l.classList.add('on'); }, CUES[i] * 1000 * scale));
     });
-    timers.push(setTimeout(function(){ startHum(useAudio); }, HUM_AT * 1000 * scale));
+    timers.push(setTimeout(function(){ startHum(useAudio); }, total));
   }
   function startHum(useAudio){
+    vmprog.classList.remove('on');
     hum.classList.add('on');
-    unlock('#partC');
     replay.classList.add('on');
+    if(!partCOpen){ partCOpen = true; unlock('#partC', true); }
     var dur = (reduce && !useAudio) ? 2000 : HUM_LEN * 1000, start = Date.now();
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       fill.style.transition = 'width ' + dur + 'ms linear'; fill.style.width = '100%';
@@ -778,7 +829,10 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     }, 200);
   }
   $('#play').addEventListener('click', function(){
-    this.style.display = 'none'; track('played-voicemail', 'Played the voicemail'); runVoicemail();
+    this.style.display = 'none';
+    $('#playHint').style.display = 'none';
+    track('played-voicemail', 'Played the voicemail');
+    runVoicemail();
   });
   replay.addEventListener('click', function(){ if(vmAudio) vmAudio.pause(); runVoicemail(); });
 
@@ -786,21 +840,31 @@ var HUM_AT = 9.6, HUM_LEN = 11;
   function startWait(){
     setScene('silence');
     var dots = $$('#wait span'), n = 0, step = reduce ? 100 : 1500;
+    var wfill = $('#wfill'), total = step * (dots.length + 1);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      wfill.style.transition = 'width ' + total + 'ms linear'; wfill.style.width = '100%';
+    }); });
     var t = setInterval(function(){
       if(n < dots.length){ dots[n].classList.add('on'); n++; return; }
       clearInterval(t);
-      $('#waitLabel').classList.add('on');
-      setTimeout(function(){ unlock('#partD'); }, reduce ? 0 : 1200);
+      $('#waitLabel').textContent = 'five minutes';
+      setTimeout(function(){ unlock('#partD'); }, reduce ? 0 : 900);
     }, step);
   }
 
-  /* ---------- hold out your hand ---------- */
-  var handDone = false;
-  $('#hand').addEventListener('click', function(){
-    if(handDone) return; handDone = true;
-    this.style.display = 'none';
-    unlock('#partE');
+  /* ---------- the hand: the words are the gesture; readers can also just scroll on ---------- */
+  var hand = $('#hand'), handHint = $('#handHint');
+  hand.addEventListener('click', function(){
+    if(hand.classList.contains('used')) return;
+    hand.classList.add('used');
+    handHint.classList.add('gone');
+    track('held-hand', 'Held out a hand');
+    nudge();
   });
+  window.addEventListener('scroll', function(){
+    if(hand.classList.contains('used') || $('#partD').classList.contains('locked')) return;
+    if(hand.getBoundingClientRect().bottom < 0){ hand.classList.add('used'); handHint.classList.add('gone'); }
+  }, { passive:true });
 
   /* ---------- light a lamp (shared wall) ---------- */
   var shared = !!(SUPABASE_URL && SUPABASE_KEY), sharedLoaded = false, lampN = null, wallNotes = [];
