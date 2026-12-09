@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Red Thread</title>
+<meta name="description" content="A promise, a bracelet, and a voicemail. A short story.">
+
+<!-- Link preview: after hosting, replace YOUR-SITE with your page's real address -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Red Thread">
+<meta property="og:description" content="A promise, a bracelet, and a voicemail. A short story.">
+<meta property="og:url" content="https://YOUR-SITE/">
+<meta property="og:image" content="https://YOUR-SITE/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title The Red Thread above a braided red and blue thread">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Red Thread">
+<meta name="twitter:description" content="A promise, a bracelet, and a voicemail. A short story.">
+<meta name="twitter:image" content="https://YOUR-SITE/preview.png">
+<meta name="theme-color" content="#FAEEDA">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+  @property --paper{syntax:'<color>';inherits:true;initial-value:#FAEEDA}
+  @property --paper-deep{syntax:'<color>';inherits:true;initial-value:#F5E2BF}
+  @property --card{syntax:'<color>';inherits:true;initial-value:#FFF8EC}
+  @property --ink{syntax:'<color>';inherits:true;initial-value:#412402}
+  @property --ink-soft{syntax:'<color>';inherits:true;initial-value:#633806}
+  @property --muted{syntax:'<color>';inherits:true;initial-value:#854F0B}
+  @property --note-ink{syntax:'<color>';inherits:true;initial-value:#3C3489}
+
+  body{
+    --paper:#FAEEDA; --paper-deep:#F5E2BF; --card:#FFF8EC; --ink:#412402; --ink-soft:#633806;
+    --muted:#854F0B; --note-ink:#3C3489;
+    --marigold:#EF9F27; --marigold-deep:#BA7517; --red:#A32D2D; --blue:#0C447C;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+    transition:--paper 3.5s ease,--paper-deep 3.5s ease,--card 3.5s ease,--ink 3.5s ease,
+               --ink-soft 3.5s ease,--muted 3.5s ease,--note-ink 3.5s ease;
+  }
+  /* the sky over the story */
+  body.sky-dusk{--paper:#E8D3AE;--paper-deep:#DCC296;--card:#F3E4C8;--ink:#3A2104;--ink-soft:#56310A;--muted:#73440C;--note-ink:#26215C}
+  body.sky-night{--paper:#1F1B24;--paper-deep:#2E2934;--card:#29242F;--ink:#EFE6D6;--ink-soft:#D3C6B2;--muted:#B5A58B;--note-ink:#CECBF6}
+  body.sky-predawn{--paper:#2B2F40;--paper-deep:#383D50;--card:#33384A;--ink:#EEE8DC;--ink-soft:#D4CBBA;--muted:#B7AD99;--note-ink:#CECBF6}
+  body.sky-dawn{--paper:#F4D3B1;--paper-deep:#EBBF94;--card:#FBE6D0;--ink:#3B1E05;--ink-soft:#5C3208;--muted:#7A4509;--note-ink:#3C3489}
+  body.sky-morning{--paper:#FCE9C4;--paper-deep:#F5DAA6;--card:#FFF6E6;--ink:#412402;--ink-soft:#633806;--muted:#854F0B;--note-ink:#3C3489}
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background-color:var(--paper);color:var(--ink);
+    font-family:'Lora',Georgia,serif;font-size:19px;line-height:1.85;
+    background-image:radial-gradient(rgba(133,79,11,.07) 1px,transparent 1px);background-size:4px 4px;
+  }
+  button{font-family:var(--ui);cursor:pointer}
+  button:focus-visible,textarea:focus-visible{outline:2px solid var(--marigold-deep);outline-offset:3px}
+
+  .thread{position:fixed;top:0;left:0;right:0;height:5px;display:flex;z-index:10;background:var(--paper-deep)}
+  .thread .r{background:var(--red);width:50%;transition:width .8s ease,opacity .8s ease}
+  .thread .b{background:var(--blue);flex:1}
+  .thread.restored .r{transition:width 3s ease,opacity 3s ease}
+
+  .snd{position:fixed;right:16px;bottom:16px;z-index:10;font-size:13px;color:var(--ink);background:var(--card);
+    border:1px solid var(--marigold-deep);border-radius:30px;padding:8px 14px;display:flex;gap:8px;align-items:center}
+  .snd .led{width:8px;height:8px;border-radius:50%;background:#B4B2A9}
+  .snd[aria-pressed="true"] .led{background:var(--marigold)}
+
+  main{max-width:640px;margin:0 auto;padding:0 24px 20vh}
+
+  .cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:60px 0}
+  .cover h1{font-weight:500;font-size:clamp(40px,8vw,64px);margin:0 0 18px;letter-spacing:.5px}
+  .braid{width:140px;height:5px;margin:0 auto 36px;display:flex;border-radius:3px;overflow:hidden}
+  .braid span{flex:1}
+  .epigraph{font-style:italic;color:var(--muted);font-size:17px;line-height:1.7;margin:0 auto;max-width:440px}
+  .attr{font-size:14px;color:var(--marigold-deep);margin-top:14px;letter-spacing:.3px}
+  .start{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:48px}
+  .btn{font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--marigold-deep);border-radius:40px;padding:12px 22px}
+  .btn:hover{background:var(--paper-deep)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary:hover{background:var(--ink-soft)}
+  .hint{font-family:var(--ui);font-size:13px;color:var(--muted);margin-top:14px}
+
+  p{margin:0 0 1.35em}
+  .p,.fade{opacity:0;transform:translateY(10px);transition:opacity 1.1s ease,transform 1.1s ease}
+  .p.in,.fade.in{opacity:1;transform:none}
+  .broken{font-style:italic;color:var(--ink-soft)}
+  .notebook{font-family:'Caveat',cursive;font-size:26px;line-height:1.5;color:var(--note-ink);
+    background:repeating-linear-gradient(transparent 0 38px,rgba(55,138,221,.22) 38px 39px);
+    padding:6px 18px 10px;border-left:2px solid rgba(226,75,74,.45);margin:0 0 1.35em}
+  .stark{font-size:24px;font-weight:500;text-align:center;margin:1.8em 0}
+  .card,.lnote{font-family:'Caveat',cursive;font-size:25px;text-align:center;color:var(--ink);background:var(--card);
+    border:1px solid var(--marigold);padding:20px 16px;margin:0 auto 1.35em;max-width:380px;transform:rotate(-1.2deg)}
+  .card small,.lnote small{display:block;font-family:'Lora',serif;font-size:14px;color:var(--muted);margin-top:6px}
+  .nm{transition:opacity 4s ease}
+  .remembered .nm{opacity:1!important}
+
+  .mg{display:flex;justify-content:center;gap:14px;margin:2.6em 0}
+  .mg i{width:9px;height:9px;border-radius:50%;background:var(--marigold)}
+  .mg i:nth-child(2){background:var(--marigold-deep)}
+
+  .locked{display:none}
+
+  .door{display:flex;flex-direction:column;align-items:center;margin:1em 0 2em}
+  .bell{width:92px;height:92px;border-radius:50%;border:2px solid var(--marigold-deep);background:var(--card);padding:10px}
+  .bell svg{width:100%;height:100%;display:block}
+  .bell.swing{animation:ring .5s ease}
+  @keyframes ring{20%{transform:rotate(-9deg)}45%{transform:rotate(7deg)}70%{transform:rotate(-4deg)}100%{transform:none}}
+  .bell-hint{font-family:var(--ui);font-size:14px;color:var(--muted);margin-top:12px;min-height:1.4em}
+
+  .vm{background:var(--card);border:1px solid var(--marigold);border-radius:14px;padding:26px 24px;margin:2em 0}
+  .vm-head{font-family:var(--ui);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:18px}
+  .play{display:flex;align-items:center;gap:12px;width:100%;justify-content:center;font-size:16px;color:var(--ink);
+    background:var(--paper);border:1px solid var(--marigold-deep);border-radius:40px;padding:14px 20px}
+  .play:hover{background:var(--paper-deep)}
+  .play .tri{width:0;height:0;border-left:12px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .vl{opacity:0;transition:opacity 1.4s ease;margin:0 0 1em}
+  .vl.on{opacity:1}
+  .vl.her{font-size:20px}
+  .vl.nar{font-style:italic;color:var(--muted);font-size:16px}
+  .hum{display:none;margin-top:8px}
+  .hum.on{display:block}
+  .bar{height:3px;background:var(--paper-deep);border-radius:2px;overflow:hidden;margin:10px 0 8px}
+  .bar div{height:100%;width:0;background:var(--marigold-deep)}
+  .hum-label{font-family:var(--ui);font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+  .whisper{text-align:center;color:var(--muted);filter:blur(3px);opacity:0;transition:opacity 2s ease;margin:14px 0 0;letter-spacing:4px}
+  .whisper.on{opacity:.55}
+  .replay{display:none;margin:16px auto 0;font-size:14px;background:none;border:none;color:var(--muted);text-decoration:underline}
+  .replay.on{display:block}
+  .time{font-family:var(--ui);font-size:15px;letter-spacing:1px;color:var(--red);text-align:center;margin:2em 0}
+
+  .wait{display:flex;justify-content:center;gap:12px;margin:0 0 .4em}
+  .wait span{width:8px;height:8px;border-radius:50%;background:var(--marigold);opacity:0;transition:opacity .8s ease}
+  .wait span.on{opacity:1}
+  .wait-label{text-align:center;font-family:var(--ui);font-size:13px;color:var(--muted);margin-bottom:2em}
+
+  .dogwrap{margin:1em 0 1.5em}
+  #dog{width:100%;max-width:420px;display:block;margin:0 auto}
+  #paw{transform-box:view-box;transform-origin:112px 128px;transition:transform 1.6s ease}
+  #dog.paw #paw{transform:rotate(11deg)}
+  #dog .eyeO{opacity:0;transition:opacity .6s ease}
+  #dog.awake .eyeO{opacity:1}
+  #dog.awake .eyeC{opacity:0}
+  #dog .zzz{transition:opacity 1s ease}
+  #dog.awake .zzz{opacity:0}
+  .handbtn{display:block;margin:0 auto 2em}
+
+  .last{text-align:center;font-size:30px;font-style:italic;margin:2.5em 0 0;opacity:0;transition:opacity 5s ease 1.5s}
+  .last.in{opacity:1}
+  .endbraid{margin:4em auto 0}
+
+  .lampsec{margin-top:6em;text-align:center}
+  .lampsec h2{font-weight:500;font-size:22px;margin:0 0 6px}
+  .lampsec .sub{font-size:16px;color:var(--ink-soft);margin:0 0 1.5em}
+  #lamp{width:200px;display:block;margin:0 auto 1em}
+  #lamp .flame,#lamp .glow{opacity:0;transition:opacity 1.5s ease}
+  #lamp.lit .flame{opacity:1}
+  #lamp.lit .glow{opacity:.28}
+  #lamp .flame{transform-box:view-box;transform-origin:146px 52px;animation:flick 1.6s ease-in-out infinite}
+  @keyframes flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.06) rotate(-2deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
+  .notebox{display:none;max-width:420px;margin:1.5em auto 0;text-align:left}
+  .notebox.on{display:block}
+  .notebox textarea{width:100%;min-height:90px;font-family:'Lora',serif;font-size:17px;color:var(--ink);background:var(--card);
+    border:1px solid var(--marigold-deep);border-radius:10px;padding:12px;resize:vertical}
+  .noterow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+  .count{font-family:var(--ui);font-size:13px;color:var(--muted)}
+  .err{font-family:var(--ui);font-size:13px;color:var(--red);min-height:1.3em;margin-top:6px}
+  .privacy{font-family:var(--ui);font-size:12px;color:var(--muted);margin-top:8px}
+  #notes{margin-top:2em}
+  .lnote:nth-child(even){transform:rotate(1.1deg)}
+
+  .preview-maker{max-width:680px;margin:40px auto;padding:0 24px;text-align:center;font-family:var(--ui)}
+  .preview-maker canvas{width:100%;border:1px solid var(--marigold-deep);border-radius:8px}
+  .preview-maker a{display:inline-block;margin-top:16px;text-decoration:none}
+
+  /* the red thread in the margin */
+  #story{position:relative}
+  .braidline{position:absolute;top:0;left:-46px;width:30px;pointer-events:none;overflow:visible;z-index:0}
+  .braidline path{fill:none;stroke-linecap:round}
+  .braidline .knot{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);transition:opacity 1.4s ease,transform 1.4s ease}
+  .braidline .knot.on{opacity:1;transform:scale(1)}
+  @media (max-width:700px){.braidline{left:-21px;width:16px}}
+
+  @media (max-width:520px){body{font-size:17.5px}.notebook{font-size:23px}}
+  @media (prefers-reduced-motion:reduce){
+    body{transition:none}
+    .p,.fade,.vl,.last,.whisper,.nm,#paw,.braidline .knot{transition:none!important}
+    .p,.fade,.last{opacity:1!important;transform:none!important}
+    .bell.swing,#lamp .flame{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="thread" id="thread" aria-hidden="true"><div class="r"></div><div class="b"></div></div>
+<button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Sound off</span></button>
+
+<main>
+
+<header class="cover">
+  <h1>The Red Thread</h1>
+  <div class="braid" aria-hidden="true"><span style="background:var(--red)"></span><span style="background:var(--blue)"></span></div>
+  <p class="epigraph">“Death belongs to life as birth does.<br>The walk is in the raising of the foot as in the laying of it down.”</p>
+  <p class="attr">Rabindranath Tagore, <em>Stray Birds</em></p>
+  <div class="start">
+    <button class="btn primary" id="withSound">Read with sound</button>
+    <button class="btn" id="silent">Read in silence</button>
+  </div>
+  <p class="hint">Headphones help. You can switch sound on or off anytime.</p>
+</header>
+
+<article id="story">
+<svg class="braidline" id="braidline" aria-hidden="true"></svg>
+
+<div id="partA">
+<p class="p" data-scene="street" data-sky="day"><span class="nm">Athena</span> doesn’t come to the corner this morning.</p>
+<p class="p">We’ve met here since we were nine, first for the school bus, now for coffee at the little cafe before college. She’s always late but never more than five minutes, and she always arrives already talking, like the sentence started back home and she ran to finish it here.</p>
+<p class="p">I wait twenty minutes, then call her. The number doesn’t exist. Not switched off, not unreachable, just not a valid number. I scroll to her name in my contacts and there’s no name to scroll to. At the top of the screen there’s a notification I’ve been swiping away for days. <em>1 new voicemail.</em> I swipe it away again.</p>
+<p class="p">Inside, I order two coffees out of habit. Sharma Uncle makes one. He slides it across the counter, looks at me a moment too long and says, “Drink it before it gets cold, beta.” He doesn’t take my money. I drink it black. Nobody puts four sugars in it.</p>
+<p class="p">She’d come in already talking and sit down and put four sugars in my coffee without asking, because she said I looked like a four-sugar day. I always looked like a four-sugar day. Then she’d fight with Sharma Uncle about the biscuits, how they were bigger last year, she had proof, she’d measured. She did his voice perfectly, the sigh first, then “Beta, inflation.” He pretended to be offended every single time and gave her extra anyway.</p>
+<p class="p">There’s a dog that sleeps under the flyover railing. She named him Professor because he slept through everything. For a whole month she tried to teach him to shake hands. He never learned. She brought him half of her biscuits every day anyway, and when I said he’ll never learn, she said that’s not why I’m doing it.</p>
+<p class="p">On my wrist is the bracelet we bought together, red and blue thread braided into one. The red is hers. I keep touching it to make sure it’s still there.</p>
+
+<div class="mg" aria-hidden="true" data-scene="college"><i></i><i></i><i></i></div>
+
+<p class="p">At college her name is gone. From the class WhatsApp group, from our group project, from the attendance portal. The seat she always saved for me in the third row has someone else’s bag on it. During roll call ma’am skips from Avril to Jenna. I say <span class="nm">Athena</span>’s name out loud and the hall goes quiet, not a confused quiet but a careful one, like everyone is holding something fragile at the same time.</p>
+<p class="p">In the margin of my chemistry notes there’s a drawing in her pen. Professor asleep, with a speech bubble: <em>zzz.</em> Everything else of her is gone. Nobody thought to erase this.</p>
+<p class="p">In the canteen Keisha pushes half her sandwich to my side of the table. I can’t remember the last time I ate. She keeps her hand on my shoulder and doesn’t say why. She doesn’t laugh anymore, not at anything, not even when the canteen worker drops a whole tray of chai. I notice it the way you notice a clock has stopped. When she gets up to leave she starts to say my name and stops halfway, like she’s checking it, then she says it right.</p>
+<p class="p">After the lecture, ma’am asks if I’ve been sleeping. I say yes. I haven’t. If I sleep I might wake up and forget her too.</p>
+<p class="p">There’s a day I can’t remember. A Tuesday. Somewhere in my phone there was a missed call from her that afternoon. I deleted it before I could see the time. I didn’t delete the voicemail. I haven’t opened it. I’ll open it tomorrow.</p>
+
+<div class="mg" aria-hidden="true" data-scene="stair" data-sky="dusk"><i></i><i></i><i></i></div>
+
+<p class="p">On the fourth day I go to her building. Fourth floor, the door with the peacock-shaped bell she always rang twice to annoy me. My hand is shaking.</p>
+
+<div class="door fade">
+  <button class="bell" id="bell" aria-label="Doorbell. Ring it twice.">
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M40 4 Q66 20 70 46 Q70 74 40 76 Q10 74 10 46 Q14 20 40 4Z" fill="#0F6E56"/>
+      <ellipse cx="40" cy="48" rx="22" ry="24" fill="#EF9F27"/>
+      <ellipse cx="40" cy="50" rx="17" ry="19" fill="#185FA5"/>
+      <ellipse cx="40" cy="52" rx="9" ry="11" fill="#042C53"/>
+      <circle cx="37" cy="48" r="2.5" fill="#E6F1FB"/>
+    </svg>
+  </button>
+  <div class="bell-hint" id="bellHint">Ring twice.</div>
+</div>
+</div>
+
+<div id="partB" class="locked">
+<p class="p">I ring it twice.</p>
+<p class="p">Footsteps inside, fast, almost running. The door flies open and for one second her mother’s whole face opens with it, bright, like she’s expecting someone else. Then she sees me and it closes. Her eyes are swollen; she holds the frame like she needs it to stand. Behind her the flat is dim, the curtains drawn in the middle of the day.</p>
+<p class="p">“Aunty, where’s <span class="nm">Athena</span>?”</p>
+<p class="p">She looks at me for a long time. “I’m sorry,” she says. “I don’t have a daughter.”</p>
+<p class="p">Her voice cracks on the last word. She closes the door gently, the way you close a door when someone inside is sleeping. Through it I think I hear her start to cry.</p>
+<p class="p">I sit down on the stairs. The stairwell light clicks off on its timer and I don’t get up to press it again. I sit in the dark for a long time, listening to a sound I decide is the television.</p>
+<p class="p" data-scene="street">I take the long way home so I won’t pass the corner near the flyover. I don’t like that corner anymore. I can’t remember when I stopped liking it.</p>
+
+<div class="mg" aria-hidden="true" data-scene="night"><i></i><i></i><i></i></div>
+
+<p class="p">By the end of the week the red thread is lighter. A week ago it was the red of something fresh, something that could still bleed. Now it’s the colour of an old scar, the kind that aches when it rains.</p>
+<p class="p">So I go over what I still have, the way you count money you’re afraid of losing. The bracelets cost twenty rupees each, from a man outside the metro station. We braided our colours together on the walk home and she tied mine too tight on purpose.</p>
+<p class="p">She never once used her key. Aunty used to say she’d lose her head if it wasn’t attached, and <span class="nm">Athena</span> would say, why carry a key when I have a mother, and ring twice.</p>
+<p class="p">“Promise you won’t take it off,” she said.</p>
+<p class="p">“Promise you won’t either.”</p>
+<p class="p">She laughed with her whole face. “Where would I even go?”</p>
+<p class="p" data-scene="roof" data-sky="night">The night before that Tuesday we sat on her roof with our legs over the wall, the city humming below us. She was quiet in a way she never was. She pulled off her silver earpins, the ones she wore every single day, and pressed them into my hand.</p>
+<p class="p">“Keep these.”</p>
+<p class="p">“Why?”</p>
+<p class="p">“They look better on you.”</p>
+<p class="p">I laughed and dropped them back in her lap. They didn’t look better on me. Nothing looked better on me than on her.</p>
+<p class="p">Then she said, “Do you ever think about how people just stop existing once nobody thinks about them anymore?” She swung her legs. “I think I’d be easy to forget.”</p>
+<p class="p">I laughed. I was tired. I had an exam.</p>
+<p class="p">“Can we talk tomorrow?” she asked. “Properly?”</p>
+<p class="p">“Tomorrow,” I said.</p>
+
+<div class="mg" aria-hidden="true" data-scene="corner" data-sky="dusk"><i></i><i></i><i></i></div>
+
+<p class="p">On the ninth day my feet stop at the corner near the flyover before I can stop them. There are marigolds tied to the railing, the orange kind <span class="nm">Athena</span> used to tuck behind her ears, fresh ones piled on top of old ones gone brown and soft. The air smells of wet petals and exhaust. Someone has been coming here every day. Beside the flowers sits a small clay lamp, burnt out, and a card tied to the stems with string.</p>
+<p class="p">I reach for the card. My fingers touch the paper and I pull them back like it’s hot.</p>
+<p class="p broken">Ever since <span class="nm">Athena</span>—</p>
+<p class="p broken">I don’t finish the thought there’s no end to that sentence there’s no end to it because nothing happened to her nothing happened.</p>
+<p class="p">Some things you only get to remember once.</p>
+<p class="p" data-scene="metro">I take the metro home pressed between strangers, the train swaying. The red thread is almost gone. Only the blue is left, thin and fraying. I take out my phone. <em>1 new voicemail.</em> My thumb sits on it for three stations. I put the phone back.</p>
+<p class="p">I want to say her name out loud. Just once, so someone will hear it and it will exist somewhere besides me. I open my mouth. The doors open. People push past and I stand there, trying to remember what comes after the first letter.</p>
+
+<div class="mg" aria-hidden="true" data-scene="night" data-sky="night"><i></i><i></i><i></i></div>
+
+<p class="p">That night I sit at my desk with a notebook, because if I can’t say it, I can write it.</p>
+<div class="p notebook">She laughed with her whole face. She hated the rain but loved the smell after it. She rang every doorbell twice. She asked me to talk to her properly and I said tomorrow.</div>
+<p class="p">I stop and read it back. Laughed. Hated. Loved. Rang. Asked. Every word in the past tense, like she’s somewhere I can’t follow. I don’t remember deciding that.</p>
+<p class="p">I keep writing anyway. The bracelet slides loose on my wrist. The knot she tied too tight is coming undone.</p>
+<div class="p notebook">She had a small scar above her eyebrow from the time she fell off her cycle racing me down the lane. She sat on the rooftop wall more often than she needed to. When I asked her about the scar, she said something. I know she said something...</div>
+<p class="p">I write <em>she said</em> again and again down the page until the words go flat and stop meaning anything, just shapes. Downstairs someone turns on the news. I put my earphones in and turn the music up until I can’t hear it.</p>
+<p class="p">My phone buzzes. Keisha. <em>home?</em> She’s sent the same word every night this week. I write back <em>home.</em> She doesn’t send anything else. She just needs to know.</p>
+<p class="p">Tomorrow I’ll go to the corner. She’ll be late. She’s always late.</p>
+<p class="p">I fall asleep at the desk with the pen still in my hand.</p>
+
+<div class="mg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<p class="p">When I wake, the bracelet is lying on the notebook. The knot she tied too tight has given way in the night, the way knots do when no one is pulling the other end. Almost all blue now. I hold it to the window and there’s one red strand still caught in the weave, so faint I could be imagining it. I put it in my pocket. I can’t tie it alone.</p>
+<p class="p" data-scene="corner" data-sky="predawn">I go to the corner before the sun is up. Marigolds, a fresh string on top, still wet. The lamp burned down to a black thumbprint of soot. Professor asleep under the railing, half a biscuit beside his nose. He hasn’t touched it.</p>
+<p class="p">This time I take the card.</p>
+<div class="p card">For my <span class="nm">Athena</span>, who rang every bell twice.<small>a Tuesday</small></div>
+<p class="p">Aunty’s handwriting. I know it from years of tiffin notes. Underneath, smaller, a date. A Tuesday. I don’t need to check my phone to know which one.</p>
+<p class="p stark" data-dead data-sky="dawn"><span class="nm">Athena</span> is dead.</p>
+<p class="p">I say it to Professor, to the railing, to the cars starting up overhead. The words are so small. I thought saying them would break something, but nothing breaks. The flyover stays up. Professor doesn’t wake. Somewhere a pressure cooker whistles.</p>
+<p class="p">Slippers on the pavement behind me. Aunty, with a fresh string of marigolds, her dupatta pulled over her head against the cold. She stops when she sees me. She sits down on the kerb beside me, slowly, like it hurts.</p>
+<p class="p">“They gave me her phone,” she says. “You were the last one she called.”</p>
+<p class="p">I can’t breathe. I deleted it before I could see the time.</p>
+<p class="p">“I’m sorry,” I say. “Aunty, I’m sorry, I’m so sorry...”</p>
+<p class="p">“You rang twice,” she says. “That day you came. Nobody else rings twice.”</p>
+<p class="p">She presses her dupatta to her mouth.</p>
+<p class="p">“For one second I ran to the door. I thought it was her, ringing instead of using her key again. I was already scolding her in my head.” Her voice goes very thin. “And then it was you. And I had to say it. I had to say it out loud to someone, or I would have kept running to that door for the rest of my life.”</p>
+<p class="p"><em>I don’t have a daughter.</em> All those days, and that was the first time she’d said it. She said it to me. I wait for her to blame me. I want her to. I want her to hit me, to scream, to say it’s my fault so I can stop saying it to myself. Instead she wipes my face with the end of her dupatta, the way she did when we were nine and I fell off my cycle outside her building.</p>
+<p class="p">“It was never one phone call, beta,” she says. “You were the best thing she had. The best thing.”</p>
+<p class="p">“Everyone says she fell,” Aunty says. “The neighbours. The newspaper. Fell.” She looks at the railing. “She didn’t fall, beta. She sat on walls her whole life. She never once fell.”</p>
+<p class="p">She opens her fist. In her palm is a bracelet. Red and blue, braided. The blue still bright, almost new. The knot still tight.</p>
+<p class="p">“This was still on her wrist. Only this.” Her voice catches. “Her ears were bare. Eight years she never took those earpins off. I’ve turned the whole flat over looking for them.”</p>
+<p class="p">I know where they were meant to go. I dropped them back in her lap.</p>
+<p class="p">She never took the bracelet off. She promised.</p>
+<p class="p">I kept mine on too, I want to say. But mine is in my pocket, almost all blue, the knot undone in the night.</p>
+<p class="p" data-restore data-sky="morning">She ties it on my wrist. Too tight. On purpose. The way she must have watched her daughter do it a hundred times.</p>
+<p class="p">And then, because it’s tight, it comes back. Her on the roof wall, swinging her legs, touching the little scar above her eyebrow when I asked about it.</p>
+<p class="p">“Proof,” she said. “That I was here.”</p>
+<p class="p">Aunty stands. She lights the lamp. Then she takes a phone out of her blouse, <span class="nm">Athena</span>’s, the mango sticker peeling off the cover, and checks the battery before she puts it back.</p>
+<p class="p">“I keep it charged,” she says. “In case.”</p>
+<p class="p">She starts home. Halfway down the road she turns back.</p>
+<p class="p">“Sunday,” she says. “Come for dinner.” She stops. Starts again. “Ring twice. Someone should.”</p>
+<p class="p">So on Sunday I will ring twice. And for one second she will run to the door. And then she’ll open it and it will be me. Every Sunday, for the rest of her life, I will be the one second, and then I will be me.</p>
+<p class="p">Then it’s just me and Professor and the flowers and my phone.</p>
+
+<section class="vm fade" aria-label="Voicemail">
+  <div class="vm-head"><span>Voicemail</span><span>Athena</span></div>
+  <button class="play" id="play"><span class="tri" aria-hidden="true"></span>1 new voicemail</button>
+  <div id="lines" aria-live="polite">
+    <p class="vl her">“Hi. It’s me. Ugh, you’re in your exam, I forgot, I’m so stupid. Don’t call back. Focus.”</p>
+    <p class="vl nar">A breath. Wind, the way it sounds up high.</p>
+    <p class="vl her">“Professor shook hands today. Swear. Okay, he lifted his paw a little. It counts.”</p>
+    <p class="vl nar">She laughs, but smaller than her real laugh.</p>
+    <p class="vl her">“Nothing. I just— nothing. Good luck. Tomorrow, properly. Okay?”</p>
+    <p class="vl nar">She doesn’t hang up.</p>
+  </div>
+  <div class="hum" id="hum">
+    <div class="bar"><div id="fill"></div></div>
+    <div class="hum-label"><span>the city humming</span><span id="secs">0:00</span></div>
+    <p class="whisper" id="whisper" aria-hidden="true">· · ·</p>
+  </div>
+  <button class="replay" id="replay">play again</button>
+</section>
+</div>
+
+<div id="partC" class="locked">
+<p class="p">Eleven more seconds of the city humming, like she’s waiting for me to say something. Near the end, very quietly, like she’s put the phone down in her lap, she says something else. Two words, maybe three. I turn the volume all the way up. The wind takes them.</p>
+<p class="p time">TUESDAY, 2:47 PM</p>
+<p class="p">My exam ended at 2:30. At 2:47 I was outside the hall with Keisha, laughing about question four. My bag was buzzing. I said, later.</p>
+<p class="p">I play it again. And again. I learn where she breathes. I never learn what she said.</p>
+<p class="p">The twelfth time, in the eleven seconds, I answer her.</p>
+<p class="p">“I’m listening,” I say. “I’m here. Talk to me properly.”</p>
+<p class="p" data-scene="end">The city hums.</p>
+<p class="p" id="waitp">Then I wait five minutes. She was never more than five minutes.</p>
+<div class="wait" id="wait" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="wait-label" id="waitLabel">&nbsp;</div>
+</div>
+
+<div id="partD" class="locked">
+<div class="dogwrap">
+  <svg id="dog" viewBox="0 0 320 150" role="img" aria-label="Professor, a street dog, lying under the railing with half a biscuit by his nose">
+    <line x1="0" y1="132" x2="320" y2="132" stroke="#BA7517" stroke-width="1.5"/>
+    <path d="M262 104 Q298 100 296 74" fill="none" stroke="#412402" stroke-width="10" stroke-linecap="round"/>
+    <path d="M262 104 Q298 100 296 74" fill="none" stroke="#D9A866" stroke-width="5.5" stroke-linecap="round"/>
+    <ellipse cx="185" cy="104" rx="85" ry="30" fill="#D9A866" stroke="#412402" stroke-width="2.5"/>
+    <path d="M222 118 Q256 124 270 132 L210 132 Q208 124 222 118Z" fill="#C9965A" stroke="#412402" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M150 128 Q170 134 190 132" fill="none" stroke="#412402" stroke-width="2"/>
+    <g id="paw"><path d="M114 114 Q82 120 54 123 Q42 125 44 131 L114 132 Z" fill="#D9A866" stroke="#412402" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M52 125 L52 131 M58 124 L58 131" stroke="#412402" stroke-width="1.5"/></g>
+    <circle cx="94" cy="84" r="30" fill="#D9A866" stroke="#412402" stroke-width="2.5"/>
+    <ellipse cx="64" cy="96" rx="20" ry="13" fill="#E8C58A" stroke="#412402" stroke-width="2.5"/>
+    <ellipse cx="46" cy="92" rx="5" ry="4" fill="#412402"/>
+    <path d="M104 58 Q128 54 120 88 Q108 78 104 58Z" fill="#A86E35" stroke="#412402" stroke-width="2" stroke-linejoin="round"/>
+    <path class="eyeC" d="M78 79 Q84 84 90 79" fill="none" stroke="#412402" stroke-width="2.5" stroke-linecap="round"/>
+    <circle class="eyeO" cx="84" cy="79" r="3.5" fill="#412402"/>
+    <rect x="12" y="122" width="18" height="10" rx="2" fill="#F5E2BF" stroke="#854F0B" stroke-width="1.5"/>
+    <circle cx="18" cy="127" r="1" fill="#854F0B"/><circle cx="24" cy="127" r="1" fill="#854F0B"/>
+    <text class="zzz" x="114" y="44" font-family="Caveat, cursive" font-size="24" fill="#854F0B">zzz</text>
+  </svg>
+</div>
+<p class="p">Professor wakes. I hold out my hand, the way she used to.</p>
+<button class="btn handbtn fade" id="hand">Hold out your hand</button>
+</div>
+
+<div id="partE" class="locked">
+<p class="p">He puts his paw in it. Only a little.</p>
+<p class="p">I turn around to tell her.</p>
+<p class="last" id="last">It counts…</p>
+<div class="braid endbraid fade" aria-hidden="true"><span style="background:var(--red)"></span><span style="background:var(--blue)"></span></div>
+
+<section class="lampsec fade" aria-label="Light a lamp">
+  <h2>Light a lamp for Athena</h2>
+  <p class="sub">Someone should.</p>
+  <svg id="lamp" viewBox="0 0 170 120" aria-hidden="true">
+    <circle class="glow" cx="146" cy="40" r="30" fill="#EF9F27"/>
+    <g class="flame">
+      <path d="M146 14 Q158 34 146 52 Q134 34 146 14Z" fill="#EF9F27"/>
+      <path d="M146 28 Q152 40 146 50 Q140 40 146 28Z" fill="#FAC775"/>
+    </g>
+    <line x1="146" y1="52" x2="144" y2="60" stroke="#412402" stroke-width="2"/>
+    <path d="M16 66 Q22 100 72 102 Q112 102 134 76 L152 62 Q122 60 100 62 Q52 58 16 66Z" fill="#B5652B" stroke="#412402" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M30 72 Q80 80 128 70" fill="none" stroke="#712B13" stroke-width="1.5"/>
+    <ellipse cx="78" cy="110" rx="56" ry="5" fill="#F5E2BF"/>
+  </svg>
+  <button class="btn primary" id="lightBtn">Light the lamp</button>
+  <div class="notebox" id="noteBox">
+    <label for="note" style="font-size:16px;color:var(--ink-soft)">Leave a few words by the lamp</label>
+    <textarea id="note" maxlength="140" placeholder="Ring twice."></textarea>
+    <div class="noterow"><span class="count" id="count">0/140</span><button class="btn" id="leave">Leave it here</button></div>
+    <div class="err" id="err" role="alert"></div>
+    <p class="privacy">Your lamp and words stay on this device.</p>
+  </div>
+  <div id="notes"></div>
+</section>
+</div>
+
+</article>
+</main>
+
+<script>
+/* ---------- settings you can change ---------- */
+// To add a recording later, put it next to this file and write its name here, e.g. 'voicemail.mp3'.
+// Leave it empty for a text-only voicemail.
+var VOICEMAIL_SRC = '';
+// Seconds into the recording when each of the six voicemail lines should appear.
+var CUES = [0.9, 5.1, 7.7, 11.9, 14.3, 18.5];
+// When the eleven silent seconds begin, and how long they last.
+var HUM_AT = 20.7, HUM_LEN = 11;
+/* --------------------------------------------- */
+
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s){ return document.querySelector(s); }
+  function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var store = {
+    get:function(k,d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  function unlock(sel){ $(sel).classList.remove('locked'); }
+
+  /* ---------- link preview image maker: open the page with #make-preview ---------- */
+  if(location.hash === '#make-preview'){
+    var wrap = document.createElement('div'); wrap.className = 'preview-maker';
+    var c = document.createElement('canvas'); c.width = 1200; c.height = 630;
+    var a = document.createElement('a'); a.className = 'btn primary'; a.download = 'preview.png'; a.textContent = 'Download preview.png';
+    var tip = document.createElement('p'); tip.className = 'hint'; tip.textContent = 'Save this next to your page, then remove #make-preview from the address.';
+    wrap.appendChild(c); wrap.appendChild(a); wrap.appendChild(tip);
+    document.body.insertBefore(wrap, document.body.firstChild);
+    var draw = function(){
+      var x = c.getContext('2d');
+      x.fillStyle = '#FAEEDA'; x.fillRect(0,0,1200,630);
+      x.fillStyle = 'rgba(133,79,11,.08)';
+      for(var i = 0; i < 1200; i += 6) for(var j = 0; j < 630; j += 6) x.fillRect(i, j, 1.2, 1.2);
+      x.textAlign = 'center';
+      x.fillStyle = '#412402'; x.font = '500 112px Lora, Georgia, serif'; x.fillText('The Red Thread', 600, 290);
+      x.fillStyle = '#A32D2D'; x.fillRect(470, 335, 130, 8);
+      x.fillStyle = '#0C447C'; x.fillRect(600, 335, 130, 8);
+      x.fillStyle = '#854F0B'; x.font = 'italic 40px Lora, Georgia, serif';
+      x.fillText('A promise, a bracelet, and a voicemail.', 600, 425);
+      [[560,'#EF9F27'],[600,'#BA7517'],[640,'#EF9F27']].forEach(function(d){
+        x.beginPath(); x.arc(d[0], 510, 8, 0, Math.PI * 2); x.fillStyle = d[1]; x.fill();
+      });
+      a.href = c.toDataURL('image/png');
+    };
+    if(document.fonts && document.fonts.load){
+      Promise.all([document.fonts.load('500 112px Lora'), document.fonts.load('italic 40px Lora')]).then(draw, draw);
+    } else draw();
+  }
+
+  /* paragraph order */
+  var ps = $$('#story .p');
+  ps.forEach(function(p,i){ p.dataset.i = i; });
+  var restoreIdx = +$('[data-restore]').dataset.i;
+  var deadIdx = +$('[data-dead]').dataset.i;
+
+  /* her name fades the further the story goes, until it is said */
+  $$('.nm').forEach(function(n){
+    var p = n.closest('.p'); var i = p ? +p.dataset.i : 0;
+    if(i < deadIdx) n.style.opacity = (1 - 0.82 * i / deadIdx).toFixed(2);
+  });
+
+  /* top thread */
+  var thread = $('#thread'), red = thread.querySelector('.r'), maxSeen = 0, restored = false;
+  function updThread(){
+    if(restored) return;
+    var pr = Math.min(1, maxSeen / restoreIdx);
+    red.style.width = (50 * (1 - 0.97 * pr)) + '%';
+    red.style.opacity = 1 - pr * 0.6;
+  }
+
+  /* reveal on scroll */
+  var waited = false;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var el = e.target; el.classList.add('in'); io.unobserve(el);
+      var i = +el.dataset.i;
+      if(!isNaN(i) && i > maxSeen){ maxSeen = i; updThread(); }
+      if(el.hasAttribute('data-restore') && !restored){
+        restored = true; thread.classList.add('restored');
+        red.style.width = '50%'; red.style.opacity = 1;
+      }
+      if(el.hasAttribute('data-dead')) document.body.classList.add('remembered');
+      if(el.id === 'waitp' && !waited){ waited = true; startWait(); }
+    });
+  },{ rootMargin:'0px 0px -10% 0px' });
+  $$('.p,.fade,.last').forEach(function(el){ io.observe(el); });
+
+  /* ---------- night to dawn ---------- */
+  var SKIES = ['dusk','night','predawn','dawn','morning'];
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function setSky(n){
+    SKIES.forEach(function(s){ document.body.classList.remove('sky-' + s); });
+    if(n !== 'day') document.body.classList.add('sky-' + n);
+    if(themeMeta){
+      themeMeta.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--paper').trim() || '#FAEEDA');
+    }
+  }
+
+  /* ---------- ambient sound ---------- */
+  var soundOn = false, ctx = null, master, L = {}, scene = 'street';
+  var SCENES = {
+    street:{hum:.45,wind:.05,rumble:0}, college:{hum:.1,wind:0,rumble:0}, stair:{hum:.03,wind:0,rumble:0},
+    roof:{hum:.3,wind:.35,rumble:0}, corner:{hum:.45,wind:.1,rumble:0}, metro:{hum:.12,wind:0,rumble:.55},
+    night:{hum:.05,wind:0,rumble:0}, voicemail:{hum:.22,wind:.45,rumble:0}, end:{hum:.3,wind:.08,rumble:0}
+  };
+  function noise(brown){
+    var len = ctx.sampleRate * 4, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0), last = 0;
+    for(var i = 0; i < len; i++){
+      var w = Math.random() * 2 - 1;
+      if(brown){ last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w * 0.5;
+    }
+    var s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s;
+  }
+  function layer(src, type, freq, q, lfoRate, lfoDepth){
+    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if(q) f.Q.value = q;
+    var g = ctx.createGain(); g.gain.value = 0;
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    if(lfoRate){
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.frequency.value = lfoRate; og.gain.value = lfoDepth; o.connect(og); og.connect(f.frequency); o.start();
+    }
+    return g;
+  }
+  function initAudio(){
+    if(ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    L.hum = layer(noise(true), 'lowpass', 380, 0, 0.05, 60);
+    L.wind = layer(noise(false), 'bandpass', 700, 0.6, 0.13, 350);
+    L.rumble = layer(noise(true), 'lowpass', 110, 0, 0.8, 30);
+    setScene(scene, true);
+    return true;
+  }
+  function setScene(n, now){
+    if(!SCENES[n]) return; scene = n; if(!ctx) return;
+    var s = SCENES[n];
+    ['hum','wind','rumble'].forEach(function(k){ L[k].gain.setTargetAtTime(s[k], ctx.currentTime, now ? 0.1 : 1.2); });
+  }
+  var snd = $('#snd'), sndLabel = $('#sndLabel');
+  function setSound(on){
+    if(on && initAudio()){
+      soundOn = true; ctx.resume(); master.gain.setTargetAtTime(0.6, ctx.currentTime, 0.6);
+    } else {
+      soundOn = false; if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      if(vmAudio) vmAudio.pause();
+    }
+    sndLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
+    snd.setAttribute('aria-pressed', soundOn);
+  }
+  snd.addEventListener('click', function(){ setSound(!soundOn); });
+  function begin(){ $('#story').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+  $('#withSound').addEventListener('click', function(){ setSound(true); begin(); });
+  $('#silent').addEventListener('click', function(){ setSound(false); begin(); });
+
+  var sio = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      if(e.target.dataset.scene) setScene(e.target.dataset.scene);
+      if(e.target.dataset.sky) setSky(e.target.dataset.sky);
+    });
+  },{ rootMargin:'-40% 0px -55% 0px' });
+  $$('[data-scene],[data-sky]').forEach(function(el){ sio.observe(el); });
+
+  function chime(){
+    if(!soundOn || !ctx) return;
+    [[659,0],[523,0.34]].forEach(function(n){
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + n[1];
+      o.type = 'sine'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.5);
+    });
+  }
+
+  /* ---------- ring twice ---------- */
+  var rings = 0, bell = $('#bell'), bellHint = $('#bellHint');
+  bell.addEventListener('click', function(){
+    if(rings >= 2) return;
+    rings++; chime();
+    bell.classList.remove('swing'); void bell.offsetWidth; bell.classList.add('swing');
+    if(rings === 1){ bellHint.textContent = 'Once more.'; }
+    else {
+      bellHint.textContent = '';
+      bell.setAttribute('aria-label', 'Doorbell, rung twice');
+      setTimeout(function(){ unlock('#partB'); }, reduce ? 100 : 1400);
+    }
+  });
+
+  /* ---------- voicemail ---------- */
+  var vmAudio = null, audioOK = false;
+  if(VOICEMAIL_SRC){
+    vmAudio = new Audio(); vmAudio.preload = 'auto';
+    vmAudio.addEventListener('canplaythrough', function(){ audioOK = true; }, { once:true });
+    vmAudio.addEventListener('error', function(){ audioOK = false; });
+    vmAudio.src = VOICEMAIL_SRC;
+  }
+  var lines = $$('#lines .vl'), hum = $('#hum'), fill = $('#fill'), secs = $('#secs'),
+      whisper = $('#whisper'), replay = $('#replay'), timers = [], tick = null, partCOpen = false;
+  function clearAll(){ timers.forEach(clearTimeout); timers = []; if(tick) clearInterval(tick); }
+
+  function runVoicemail(){
+    clearAll();
+    lines.forEach(function(l){ l.classList.remove('on'); });
+    hum.classList.remove('on'); whisper.classList.remove('on'); replay.classList.remove('on');
+    fill.style.transition = 'none'; fill.style.width = '0'; secs.textContent = '0:00';
+    setScene('voicemail');
+    var useAudio = soundOn && audioOK;
+    var scale = (!useAudio && reduce) ? 0.15 : 1;
+    if(useAudio){ vmAudio.currentTime = 0; vmAudio.play().catch(function(){}); }
+    lines.forEach(function(l,i){
+      timers.push(setTimeout(function(){ l.classList.add('on'); }, CUES[i] * 1000 * scale));
+    });
+    timers.push(setTimeout(function(){ startHum(useAudio); }, HUM_AT * 1000 * scale));
+  }
+  function startHum(useAudio){
+    hum.classList.add('on');
+    var dur = (reduce && !useAudio) ? 2000 : HUM_LEN * 1000, start = Date.now();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      fill.style.transition = 'width ' + dur + 'ms linear'; fill.style.width = '100%';
+    }); });
+    tick = setInterval(function(){
+      var el = Date.now() - start, s = Math.min(11, Math.floor(el / dur * 11));
+      secs.textContent = '0:' + (s < 10 ? '0' : '') + s;
+      if(s >= 9) whisper.classList.add('on');
+      if(el >= dur){
+        clearInterval(tick); tick = null;
+        replay.classList.add('on'); setScene('end');
+        if(!partCOpen){
+          partCOpen = true; unlock('#partC');
+          setTimeout(function(){
+            $('#partC').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block:'start' });
+          }, 300);
+        }
+      }
+    }, 200);
+  }
+  $('#play').addEventListener('click', function(){ this.style.display = 'none'; runVoicemail(); });
+  replay.addEventListener('click', function(){ if(vmAudio) vmAudio.pause(); runVoicemail(); });
+
+  /* ---------- five minutes ---------- */
+  function startWait(){
+    var dots = $$('#wait span'), n = 0, step = reduce ? 150 : 1100;
+    var t = setInterval(function(){
+      if(n < dots.length){ dots[n].classList.add('on'); n++; return; }
+      clearInterval(t);
+      $('#waitLabel').textContent = 'five minutes';
+      unlock('#partD');
+      setTimeout(function(){ $('#dog').classList.add('awake'); }, reduce ? 50 : 1500);
+    }, step);
+  }
+
+  /* ---------- hold out your hand ---------- */
+  var handDone = false;
+  $('#hand').addEventListener('click', function(){
+    if(handDone) return; handDone = true;
+    this.textContent = '…';
+    $('#dog').classList.add('awake', 'paw');
+    var btn = this;
+    setTimeout(function(){ btn.style.display = 'none'; unlock('#partE'); }, reduce ? 100 : 2000);
+  });
+
+  /* ---------- light a lamp ---------- */
+  var lamp = $('#lamp'), lightBtn = $('#lightBtn'), noteBox = $('#noteBox'),
+      note = $('#note'), err = $('#err'), count = $('#count'), notesWrap = $('#notes');
+  var notes = store.get('rt-notes', []);
+  function light(){
+    lamp.classList.add('lit'); lightBtn.textContent = 'The lamp is lit'; noteBox.classList.add('on');
+  }
+  if(store.get('rt-lamp', false)) light();
+  lightBtn.addEventListener('click', function(){ light(); store.set('rt-lamp', true); });
+  note.addEventListener('input', function(){ err.textContent = ''; count.textContent = note.value.length + '/140'; });
+  $('#leave').addEventListener('click', function(){
+    var t = note.value.trim();
+    if(!t){ err.textContent = 'Write a few words first.'; note.focus(); return; }
+    notes.push({ t:t, d:new Date().toLocaleDateString() });
+    store.set('rt-notes', notes);
+    note.value = ''; count.textContent = '0/140'; renderNotes();
+  });
+  function renderNotes(){
+    notesWrap.innerHTML = '';
+    notes.forEach(function(n){
+      var c = document.createElement('div'); c.className = 'lnote'; c.textContent = n.t;
+      var s = document.createElement('small'); s.textContent = n.d; c.appendChild(s);
+      notesWrap.appendChild(c);
+    });
+  }
+  renderNotes();
+
+  /* ---------- the red thread in the margin ---------- */
+  var NS = 'http://www.w3.org/2000/svg', bl = $('#braidline'), storyEl = $('#story');
+  var redPath, bluePath, redLen = 0, blueLen = 0, knots = [], built = false, queued = false;
+  var RED = '#B8322F', BLUE = '#2F6DB5';
+  function mk(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for(var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || bl).appendChild(e); return e;
+  }
+  function yOf(el){
+    if(!el || el.offsetParent === null) return Infinity;
+    return el.getBoundingClientRect().top - storyEl.getBoundingClientRect().top + 14;
+  }
+  function knotAt(y, cx, type){
+    if(!isFinite(y)) return;
+    var outer = mk('g', { transform:'translate(' + cx + ' ' + y + ')' });
+    var k = mk('g', { 'class':'knot' }, outer);
+    if(type === 'fray'){
+      [[-7,-5],[6,-6],[-5,7],[7,5]].forEach(function(d){
+        mk('path', { d:'M0 0 Q' + d[0]/2 + ' ' + (d[1]/2 + 2) + ' ' + d[0] + ' ' + d[1], stroke:RED, 'stroke-width':1.2, 'stroke-opacity':.5 }, k);
+      });
+    } else {
+      mk('ellipse', { rx:6, ry:3.4, transform:'rotate(35)', fill:'none', stroke:RED, 'stroke-width':2.2 }, k);
+      mk('ellipse', { rx:6, ry:3.4, transform:'rotate(-35)', fill:'none', stroke:BLUE, 'stroke-width':2.2 }, k);
+    }
+    knots.push({ y:y, el:k });
+  }
+  function buildThread(){
+    queued = false;
+    var H = storyEl.offsetHeight; if(!H) return;
+    var W = bl.getBoundingClientRect().width || 30, cx = W / 2, amp = W * 0.28, per = 46;
+    bl.setAttribute('viewBox', '0 0 ' + W + ' ' + H); bl.style.height = H + 'px';
+    while(bl.firstChild) bl.removeChild(bl.firstChild);
+    knots = [];
+
+    var undone = ps.filter(function(p){ return p.textContent.indexOf('has given way') > -1; })[0];
+    var uy = yOf(undone), ty = yOf($('[data-restore]')), ey = yOf($('#last'));
+    var fu = Math.min(1, uy / H), ft = Math.min(1, ty / H);
+
+    var defs = mk('defs', {});
+    var g = mk('linearGradient', { id:'redFade', gradientUnits:'userSpaceOnUse', x1:0, y1:0, x2:0, y2:H }, defs);
+    [[0,1],[fu * 0.98,.35],[fu,.08],[Math.max(fu, ft - 0.002),.08],[ft,1],[1,1]].forEach(function(s){
+      mk('stop', { offset:Math.min(1, s[0]), 'stop-color':RED, 'stop-opacity':s[1] }, g);
+    });
+
+    var dr = '', db = '';
+    for(var y = 0; y <= H; y += 8){
+      var s = Math.sin(y / per * Math.PI);
+      dr += (y ? 'L' : 'M') + (cx + amp * s).toFixed(1) + ' ' + y;
+      db += (y ? 'L' : 'M') + (cx - amp * s).toFixed(1) + ' ' + y;
+    }
+    bluePath = mk('path', { d:db, stroke:BLUE, 'stroke-width':2.4, 'stroke-opacity':.85 });
+    redPath = mk('path', { d:dr, stroke:'url(#redFade)', 'stroke-width':2.4 });
+    redLen = redPath.getTotalLength(); blueLen = bluePath.getTotalLength();
+    redPath.style.strokeDasharray = redLen; bluePath.style.strokeDasharray = blueLen;
+
+    knotAt(6, cx, 'knot');
+    knotAt(uy, cx, 'fray');
+    knotAt(ty, cx, 'knot');
+    knotAt(ey, cx, 'knot');
+    built = true; drawThread();
+  }
+  function drawThread(){
+    if(!built) return;
+    var H = storyEl.offsetHeight, top = storyEl.getBoundingClientRect().top;
+    var reach = reduce ? H : Math.max(0, Math.min(H, window.innerHeight * 0.65 - top));
+    var f = reach / H;
+    redPath.style.strokeDashoffset = redLen * (1 - f);
+    bluePath.style.strokeDashoffset = blueLen * (1 - f);
+    knots.forEach(function(k){ if(reach >= k.y) k.el.classList.add('on'); });
+  }
+  function queueBuild(){ if(!queued){ queued = true; requestAnimationFrame(buildThread); } }
+  window.addEventListener('scroll', function(){ requestAnimationFrame(drawThread); }, { passive:true });
+  window.addEventListener('resize', queueBuild);
+  if(window.ResizeObserver) new ResizeObserver(queueBuild).observe(storyEl);
+  buildThread();
+})();
+</script>
+</body>
+</html>
