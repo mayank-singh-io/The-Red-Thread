@@ -60,7 +60,6 @@
   .snd .led{width:8px;height:8px;border-radius:50%;background:#B4B2A9}
   .snd[aria-pressed="true"] .led{background:var(--marigold)}
 
-  /* guidance: glow, hints, scroll cue */
   .breathe{animation:breathe 2.6s ease-in-out infinite}
   @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(239,159,39,0)}50%{box-shadow:0 0 0 8px rgba(239,159,39,.3)}}
   .tap-hint{font-family:var(--ui);font-size:13px;color:var(--muted);text-align:center;margin:12px 0 0;min-height:1.4em;transition:opacity .6s ease}
@@ -70,7 +69,6 @@
   .cue.on{opacity:.85;animation:cuebob 1.8s ease-in-out infinite}
   @keyframes cuebob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 
-  /* the sentence that is the gesture */
   .gest{all:unset;display:inline;cursor:pointer;color:var(--ink);font:inherit;border-radius:4px;padding:0 2px;
     text-decoration:underline;text-decoration-color:rgba(186,117,23,.5);text-underline-offset:4px;
     -webkit-tap-highlight-color:transparent;animation:gesture 2.6s ease-in-out infinite}
@@ -239,7 +237,7 @@
 <body>
 
 <div class="thread" id="thread" aria-hidden="true"><div class="r"></div><div class="b"></div></div>
-<button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Piano off</span></button>
+<button class="snd" id="snd" aria-pressed="false"><span class="led"></span><span id="sndLabel">Sound off</span></button>
 <div class="cue" id="cue" aria-hidden="true">↓</div>
 
 <main>
@@ -250,7 +248,7 @@
   <p class="epigraph">“Death belongs to life as birth does.<br>The walk is in the raising of the foot as in the laying of it down.”</p>
   <p class="attr">Rabindranath Tagore, <em>Stray Birds</em></p>
   <div class="start">
-    <button class="btn primary" id="withSound">Read with soft piano</button>
+    <button class="btn primary" id="withSound">Read with soft sound</button>
     <button class="btn" id="silent">Read in silence</button>
   </div>
   <p class="hint">You can switch sound on or off anytime.</p>
@@ -641,64 +639,45 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     if(n !== 'day') document.body.classList.add('sky-' + n);
   }
 
-  /* ---------- soft piano (warm, low, gentle) ---------- */
-  var soundOn = false, ctx = null, master = null, verb = null, scene = 'street', nextTimer = null;
-  var MOODS = {
-    street:  { notes:[57,62,64,66,69], gap:[5,9] },
-    college: { notes:[57,60,62,65],    gap:[7,12] },
-    stair:   { notes:[52,55,57],       gap:[11,17] },
-    roof:    { notes:[57,61,62,64,66], gap:[6,10] },
-    corner:  { notes:[52,55,57,60,64], gap:[7,11] },
-    metro:   { notes:[50,53,57,60],    gap:[8,13] },
-    night:   { notes:[50,53,57],       gap:[10,16] },
-    voicemail: null,
-    silence: null,
-    end:     { notes:[57,62,64,66,69], gap:[7,11] }
-  };
-  function hz(n){ return 440 * Math.pow(2, (n - 69) / 12); }
+  /* ---------- warm hum: slow low chords that rise and fall like breathing ---------- */
+  var soundOn = false, ctx = null, master = null, bus = null, verb = null, scene = 'street', chordTimer = null, ci = 0;
+  // How loud the hum is in each part of the story (0 = silent)
+  var LEVEL = { street:1, college:.8, stair:.5, roof:.9, corner:.8, metro:.7, night:.6, voicemail:0, silence:0, end:1 };
+  var CHORDS = [[146.83,220,349.23],[116.54,174.61,293.66],[130.81,196,329.63],[110,164.81,261.63]];
   function makeVerb(){
     var len = ctx.sampleRate * 3, b = ctx.createBuffer(2, len, ctx.sampleRate);
     for(var ch = 0; ch < 2; ch++){
       var d = b.getChannelData(ch);
-      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
     }
     var cv = ctx.createConvolver(); cv.buffer = b;
-    var soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1100;
-    var g = ctx.createGain(); g.gain.value = 0.28;
-    cv.connect(soft); soft.connect(g); g.connect(master);
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    var g = ctx.createGain(); g.gain.value = 0.35;
+    cv.connect(lp); lp.connect(g); g.connect(master);
     return cv;
   }
-  function playNote(n, vel, when){
-    while(n > 69) n -= 12;
-    vel = vel * 0.8;
-    var t = when || ctx.currentTime, f = hz(n);
-    var out = ctx.createGain(); out.gain.value = 0;
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(1400, f * 2.5); lp.Q.value = 0.5;
-    [[1,1],[2,.12]].forEach(function(p){
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f * p[0]; g.gain.value = p[1];
-      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 7);
+  function swell(freqs, peak, attack, hold, release, dest){
+    var t = ctx.currentTime;
+    freqs.forEach(function(f){
+      [-4, 4].forEach(function(ct){
+        var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = ct;
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + attack);
+        g.gain.linearRampToValueAtTime(peak, t + attack + hold);
+        g.gain.linearRampToValueAtTime(0, t + attack + hold + release);
+        o.connect(lp); lp.connect(g); g.connect(dest);
+        o.start(t); o.stop(t + attack + hold + release + 0.2);
+      });
     });
-    lp.connect(out); out.connect(master); out.connect(verb);
-    out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(vel, t + 0.05);
-    out.gain.exponentialRampToValueAtTime(vel * 0.35, t + 1.2);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + 6);
   }
-  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-  function schedule(){
-    clearTimeout(nextTimer);
+  function chordLoop(){
+    clearTimeout(chordTimer);
     if(!soundOn || !ctx) return;
-    var m = MOODS[scene];
-    if(!m){ nextTimer = setTimeout(schedule, 1500); return; }
-    var n = pick(m.notes);
-    playNote(n, 0.09 + Math.random() * 0.03);
-    if(Math.random() < 0.25){
-      var n2 = pick(m.notes);
-      if(n2 !== n) playNote(n2 - 12 >= 45 ? n2 - 12 : n2, 0.05, ctx.currentTime + 0.5);
-    }
-    var gap = m.gap[0] + Math.random() * (m.gap[1] - m.gap[0]);
-    nextTimer = setTimeout(schedule, gap * 1000);
+    swell(CHORDS[ci % CHORDS.length], 0.04, 3, 3, 3.5, bus);
+    ci++;
+    chordTimer = setTimeout(chordLoop, 7000);
   }
   function initAudio(){
     if(ctx) return true;
@@ -706,17 +685,22 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     verb = makeVerb();
+    bus = ctx.createGain(); bus.gain.value = LEVEL[scene]; bus.connect(master); bus.connect(verb);
     return true;
   }
-  function setScene(n){ if(n in MOODS) scene = n; }
+  function setScene(n){
+    if(!(n in LEVEL)) return;
+    scene = n;
+    if(ctx) bus.gain.setTargetAtTime(LEVEL[n], ctx.currentTime, LEVEL[n] === 0 ? 0.6 : 1.5);
+  }
   var lastPlayed = false;
   function lastNote(){
     if(lastPlayed) return; lastPlayed = true;
     if(!soundOn || !ctx) return;
     setTimeout(function(){
       if(!soundOn) return;
-      playNote(62, 0.11);
-      playNote(69, 0.06, ctx.currentTime + 1.4);
+      var g = ctx.createGain(); g.gain.value = 1; g.connect(master); g.connect(verb);
+      swell([146.83, 220, 293.66, 369.99], 0.045, 2.5, 2, 7, g);
       setTimeout(function(){ setScene('end'); }, 12000);
     }, 1200);
   }
@@ -724,14 +708,14 @@ var HUM_AT = 9.6, HUM_LEN = 11;
   function setSound(on){
     if(on && initAudio()){
       soundOn = true; ctx.resume();
-      master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.8);
-      clearTimeout(nextTimer); nextTimer = setTimeout(schedule, 900);
+      master.gain.setTargetAtTime(0.55, ctx.currentTime, 1);
+      chordLoop();
     } else {
-      soundOn = false; clearTimeout(nextTimer);
-      if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
+      soundOn = false; clearTimeout(chordTimer);
+      if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
       if(vmAudio) vmAudio.pause();
     }
-    sndLabel.textContent = soundOn ? 'Piano on' : 'Piano off';
+    sndLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
     snd.setAttribute('aria-pressed', soundOn);
   }
   snd.addEventListener('click', function(){ setSound(!soundOn); });
@@ -748,10 +732,18 @@ var HUM_AT = 9.6, HUM_LEN = 11;
   },{ rootMargin:'-40% 0px -55% 0px' });
   $$('[data-scene],[data-sky]').forEach(function(el){ sio.observe(el); });
 
+  /* soft two-tone doorbell */
   function chime(){
     if(!soundOn || !ctx) return;
-    playNote(64, 0.12);
-    playNote(60, 0.1, ctx.currentTime + 0.4);
+    [[523.25, 0], [440, 0.42]].forEach(function(n){
+      var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + n[1];
+      o.type = 'sine'; o.frequency.value = n[0];
+      lp.type = 'lowpass'; lp.frequency.value = 1500;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(lp); lp.connect(g); g.connect(master); g.connect(verb);
+      o.start(t); o.stop(t + 1.9);
+    });
   }
 
   /* ---------- ring twice ---------- */
