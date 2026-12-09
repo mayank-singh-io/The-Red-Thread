@@ -6,19 +6,18 @@
 <title>The Red Thread</title>
 <meta name="description" content="A promise, a bracelet, and a voicemail. A short story.">
 
-<!-- Link preview: after hosting, replace YOUR-SITE with your page's real address -->
 <meta property="og:type" content="article">
 <meta property="og:title" content="The Red Thread">
 <meta property="og:description" content="A promise, a bracelet, and a voicemail. A short story.">
-<meta property="og:url" content="https://YOUR-SITE/">
-<meta property="og:image" content="https://YOUR-SITE/preview.png">
+<meta property="og:url" content="https://mayank-singh-io.github.io/The-Red-Thread/">
+<meta property="og:image" content="https://mayank-singh-io.github.io/The-Red-Thread/the_red_thread_link_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The title The Red Thread above a braided red and blue thread">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Red Thread">
 <meta name="twitter:description" content="A promise, a bracelet, and a voicemail. A short story.">
-<meta name="twitter:image" content="https://YOUR-SITE/preview.png">
+<meta name="twitter:image" content="https://mayank-singh-io.github.io/The-Red-Thread/the_red_thread_link_preview.png">
 <meta name="theme-color" content="#FAEEDA">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,26 +26,20 @@
 <style>
   @property --paper{syntax:'<color>';inherits:true;initial-value:#FAEEDA}
   @property --paper-deep{syntax:'<color>';inherits:true;initial-value:#F5E2BF}
-  @property --card{syntax:'<color>';inherits:true;initial-value:#FFF8EC}
-  @property --ink{syntax:'<color>';inherits:true;initial-value:#412402}
-  @property --ink-soft{syntax:'<color>';inherits:true;initial-value:#633806}
-  @property --muted{syntax:'<color>';inherits:true;initial-value:#854F0B}
-  @property --note-ink{syntax:'<color>';inherits:true;initial-value:#3C3489}
 
   body{
     --paper:#FAEEDA; --paper-deep:#F5E2BF; --card:#FFF8EC; --ink:#412402; --ink-soft:#633806;
     --muted:#854F0B; --note-ink:#3C3489;
     --marigold:#EF9F27; --marigold-deep:#BA7517; --red:#A32D2D; --blue:#0C447C;
     --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
-    transition:--paper 3.5s ease,--paper-deep 3.5s ease,--card 3.5s ease,--ink 3.5s ease,
-               --ink-soft 3.5s ease,--muted 3.5s ease,--note-ink 3.5s ease;
+    transition:--paper 9s ease,--paper-deep 9s ease;
   }
-  /* the sky over the story */
-  body.sky-dusk{--paper:#E8D3AE;--paper-deep:#DCC296;--card:#F3E4C8;--ink:#3A2104;--ink-soft:#56310A;--muted:#73440C;--note-ink:#26215C}
-  body.sky-night{--paper:#1F1B24;--paper-deep:#2E2934;--card:#29242F;--ink:#EFE6D6;--ink-soft:#D3C6B2;--muted:#B5A58B;--note-ink:#CECBF6}
-  body.sky-predawn{--paper:#2B2F40;--paper-deep:#383D50;--card:#33384A;--ink:#EEE8DC;--ink-soft:#D4CBBA;--muted:#B7AD99;--note-ink:#CECBF6}
-  body.sky-dawn{--paper:#F4D3B1;--paper-deep:#EBBF94;--card:#FBE6D0;--ink:#3B1E05;--ink-soft:#5C3208;--muted:#7A4509;--note-ink:#3C3489}
-  body.sky-morning{--paper:#FCE9C4;--paper-deep:#F5DAA6;--card:#FFF6E6;--ink:#412402;--ink-soft:#633806;--muted:#854F0B;--note-ink:#3C3489}
+  /* the light over the story: only a gentle warming and cooling of the same cream page */
+  body.sky-dusk{--paper:#F6ECDD;--paper-deep:#EEDFC6}
+  body.sky-night{--paper:#F1EBE2;--paper-deep:#E6DCCD}
+  body.sky-predawn{--paper:#F0ECE6;--paper-deep:#E4DDD3}
+  body.sky-dawn{--paper:#FBEADA;--paper-deep:#F4D9BE}
+  body.sky-morning{--paper:#FCEFD8;--paper-deep:#F6DFB5}
 
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -175,7 +168,6 @@
   .preview-maker canvas{width:100%;border:1px solid var(--marigold-deep);border-radius:8px}
   .preview-maker a{display:inline-block;margin-top:16px;text-decoration:none}
 
-  /* the red thread in the margin */
   #story{position:relative}
   .braidline{position:absolute;top:0;left:-46px;width:30px;pointer-events:none;overflow:visible;z-index:0}
   .braidline path{fill:none;stroke-linecap:round}
@@ -205,10 +197,10 @@
   <p class="epigraph">“Death belongs to life as birth does.<br>The walk is in the raising of the foot as in the laying of it down.”</p>
   <p class="attr">Rabindranath Tagore, <em>Stray Birds</em></p>
   <div class="start">
-    <button class="btn primary" id="withSound">Read with sound</button>
+    <button class="btn primary" id="withSound">Read with soft piano</button>
     <button class="btn" id="silent">Read in silence</button>
   </div>
-  <p class="hint">Headphones help. You can switch sound on or off anytime.</p>
+  <p class="hint">You can switch sound on or off anytime.</p>
 </header>
 
 <article id="story">
@@ -452,8 +444,7 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     var wrap = document.createElement('div'); wrap.className = 'preview-maker';
     var c = document.createElement('canvas'); c.width = 1200; c.height = 630;
     var a = document.createElement('a'); a.className = 'btn primary'; a.download = 'preview.png'; a.textContent = 'Download preview.png';
-    var tip = document.createElement('p'); tip.className = 'hint'; tip.textContent = 'Save this next to your page, then remove #make-preview from the address.';
-    wrap.appendChild(c); wrap.appendChild(a); wrap.appendChild(tip);
+    wrap.appendChild(c); wrap.appendChild(a);
     document.body.insertBefore(wrap, document.body.firstChild);
     var draw = function(){
       var x = c.getContext('2d');
@@ -515,63 +506,87 @@ var HUM_AT = 20.7, HUM_LEN = 11;
   },{ rootMargin:'0px 0px -10% 0px' });
   $$('.p,.fade,.last').forEach(function(el){ io.observe(el); });
 
-  /* ---------- night to dawn ---------- */
+  /* ---------- the light over the page ---------- */
   var SKIES = ['dusk','night','predawn','dawn','morning'];
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
   function setSky(n){
     SKIES.forEach(function(s){ document.body.classList.remove('sky-' + s); });
     if(n !== 'day') document.body.classList.add('sky-' + n);
-    if(themeMeta){
-      themeMeta.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--paper').trim() || '#FAEEDA');
-    }
   }
 
-  /* ---------- ambient sound ---------- */
-  var soundOn = false, ctx = null, master, L = {}, scene = 'street';
-  var SCENES = {
-    street:{hum:.45,wind:.05,rumble:0}, college:{hum:.1,wind:0,rumble:0}, stair:{hum:.03,wind:0,rumble:0},
-    roof:{hum:.3,wind:.35,rumble:0}, corner:{hum:.45,wind:.1,rumble:0}, metro:{hum:.12,wind:0,rumble:.55},
-    night:{hum:.05,wind:0,rumble:0}, voicemail:{hum:.22,wind:.45,rumble:0}, end:{hum:.3,wind:.08,rumble:0}
+  /* ---------- soft piano ---------- */
+  var soundOn = false, ctx = null, master = null, verb = null, scene = 'street', nextTimer = null;
+  // MIDI note numbers for each mood, and the pause range between notes in seconds
+  var MOODS = {
+    street:  { notes:[62,66,69,71,74,78], gap:[4,8] },
+    college: { notes:[62,65,69,72,74],    gap:[6,11] },
+    stair:   { notes:[57,60,64],          gap:[10,16] },
+    roof:    { notes:[62,66,69,73,76],    gap:[5,9] },
+    corner:  { notes:[57,60,64,67,69,72], gap:[6,10] },
+    metro:   { notes:[57,62,65,69],       gap:[7,12] },
+    night:   { notes:[50,57,62,65],       gap:[9,15] },
+    voicemail: null,
+    end:     { notes:[62,66,69,74,78,81], gap:[4,7] }
   };
-  function noise(brown){
-    var len = ctx.sampleRate * 4, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0), last = 0;
-    for(var i = 0; i < len; i++){
-      var w = Math.random() * 2 - 1;
-      if(brown){ last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w * 0.5;
+  function hz(n){ return 440 * Math.pow(2, (n - 69) / 12); }
+  function makeVerb(){
+    var len = ctx.sampleRate * 3.5, b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for(var ch = 0; ch < 2; ch++){
+      var d = b.getChannelData(ch);
+      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     }
-    var s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s;
+    var cv = ctx.createConvolver(); cv.buffer = b;
+    var g = ctx.createGain(); g.gain.value = 0.4;
+    cv.connect(g); g.connect(master);
+    return cv;
   }
-  function layer(src, type, freq, q, lfoRate, lfoDepth){
-    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if(q) f.Q.value = q;
-    var g = ctx.createGain(); g.gain.value = 0;
-    src.connect(f); f.connect(g); g.connect(master); src.start();
-    if(lfoRate){
-      var o = ctx.createOscillator(), og = ctx.createGain();
-      o.frequency.value = lfoRate; og.gain.value = lfoDepth; o.connect(og); og.connect(f.frequency); o.start();
+  function playNote(n, vel, when){
+    var t = when || ctx.currentTime, f = hz(n);
+    var out = ctx.createGain(); out.gain.value = 0;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(3500, f * 5);
+    [[1,1],[2,.3],[3,.08],[4,.03]].forEach(function(p){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * p[0]; g.gain.value = p[1];
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 6);
+    });
+    lp.connect(out); out.connect(master); out.connect(verb);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(vel, t + 0.015);
+    out.gain.exponentialRampToValueAtTime(vel * 0.3, t + 0.8);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+  }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function schedule(){
+    clearTimeout(nextTimer);
+    if(!soundOn || !ctx) return;
+    var m = MOODS[scene];
+    if(!m){ nextTimer = setTimeout(schedule, 1500); return; }
+    var n = pick(m.notes);
+    playNote(n, 0.09 + Math.random() * 0.04);
+    if(Math.random() < 0.3){
+      var n2 = pick(m.notes);
+      if(n2 !== n) playNote(n2 - 12 >= 45 ? n2 - 12 : n2, 0.05, ctx.currentTime + 0.4);
     }
-    return g;
+    var gap = m.gap[0] + Math.random() * (m.gap[1] - m.gap[0]);
+    nextTimer = setTimeout(schedule, gap * 1000);
   }
   function initAudio(){
     if(ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
-    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    L.hum = layer(noise(true), 'lowpass', 380, 0, 0.05, 60);
-    L.wind = layer(noise(false), 'bandpass', 700, 0.6, 0.13, 350);
-    L.rumble = layer(noise(true), 'lowpass', 110, 0, 0.8, 30);
-    setScene(scene, true);
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    verb = makeVerb();
     return true;
   }
-  function setScene(n, now){
-    if(!SCENES[n]) return; scene = n; if(!ctx) return;
-    var s = SCENES[n];
-    ['hum','wind','rumble'].forEach(function(k){ L[k].gain.setTargetAtTime(s[k], ctx.currentTime, now ? 0.1 : 1.2); });
-  }
+  function setScene(n){ if(n in MOODS) scene = n; }
   var snd = $('#snd'), sndLabel = $('#sndLabel');
   function setSound(on){
     if(on && initAudio()){
-      soundOn = true; ctx.resume(); master.gain.setTargetAtTime(0.6, ctx.currentTime, 0.6);
+      soundOn = true; ctx.resume();
+      master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.8);
+      clearTimeout(nextTimer); nextTimer = setTimeout(schedule, 900);
     } else {
-      soundOn = false; if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      soundOn = false; clearTimeout(nextTimer);
+      if(ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
       if(vmAudio) vmAudio.pause();
     }
     sndLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
@@ -593,13 +608,8 @@ var HUM_AT = 20.7, HUM_LEN = 11;
 
   function chime(){
     if(!soundOn || !ctx) return;
-    [[659,0],[523,0.34]].forEach(function(n){
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + n[1];
-      o.type = 'sine'; o.frequency.value = n[0];
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.5);
-    });
+    playNote(76, 0.12);
+    playNote(72, 0.1, ctx.currentTime + 0.38);
   }
 
   /* ---------- ring twice ---------- */
@@ -616,7 +626,7 @@ var HUM_AT = 20.7, HUM_LEN = 11;
     }
   });
 
-  /* ---------- voicemail ---------- */
+  /* ---------- voicemail (the piano falls silent while it plays) ---------- */
   var vmAudio = null, audioOK = false;
   if(VOICEMAIL_SRC){
     vmAudio = new Audio(); vmAudio.preload = 'auto';
