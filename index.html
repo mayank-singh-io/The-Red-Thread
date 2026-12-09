@@ -66,8 +66,8 @@
   .cover h1{font-weight:500;font-size:clamp(40px,8vw,64px);margin:0 0 18px;letter-spacing:.5px}
   .braid{width:140px;height:5px;margin:0 auto 36px;display:flex;border-radius:3px;overflow:hidden}
   .braid span{flex:1}
-  .epigraph{font-style:italic;color:var(--muted);font-size:17px;line-height:1.7;margin:0 auto;max-width:440px}
-  .attr{font-size:14px;color:var(--marigold-deep);margin-top:14px;letter-spacing:.3px}
+  .epigraph{font-style:italic;color:var(--muted);font-size:clamp(18px,2.6vw,21px);line-height:1.65;margin:0 auto;max-width:540px;text-wrap:balance}
+  .attr{font-size:15px;color:var(--marigold-deep);margin-top:14px;letter-spacing:.3px}
   .start{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:48px}
   .btn{font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--marigold-deep);border-radius:40px;padding:12px 22px}
   .btn:hover{background:var(--paper-deep)}
@@ -470,9 +470,9 @@
 
 <script>
 /* ================= settings you can change ================= */
-// Shared lamp wall (free Supabase project). Leave empty to keep lamps on each reader's device only.
-var SUPABASE_URL = '';   // e.g. 'https://abcd1234.supabase.co'
-var SUPABASE_KEY = '';   // your project's publishable (anon) key
+// Shared lamp wall (Supabase)
+var SUPABASE_URL = 'https://xlvteuevinrrtjxmckbm.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_io95zDH5IIfNcVkJBVcs9w_8BOvlMDV';
 // Reader count (free GoatCounter account). Leave empty to switch it off.
 var GOATCOUNTER = '';    // e.g. 'theredthread' if your dashboard is theredthread.goatcounter.com
 // Voicemail recording, if you make one later, e.g. 'voicemail.mp3'. Leave empty for text only.
@@ -599,46 +599,49 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     if(n !== 'day') document.body.classList.add('sky-' + n);
   }
 
-  /* ---------- soft piano ---------- */
+  /* ---------- soft piano (warm, low, gentle) ---------- */
   var soundOn = false, ctx = null, master = null, verb = null, scene = 'street', nextTimer = null;
   var MOODS = {
-    street:  { notes:[62,66,69,71,74,78], gap:[4,8] },
-    college: { notes:[62,65,69,72,74],    gap:[6,11] },
-    stair:   { notes:[57,60,64],          gap:[10,16] },
-    roof:    { notes:[62,66,69,73,76],    gap:[5,9] },
-    corner:  { notes:[57,60,64,67,69,72], gap:[6,10] },
-    metro:   { notes:[57,62,65,69],       gap:[7,12] },
-    night:   { notes:[50,57,62,65],       gap:[9,15] },
+    street:  { notes:[57,62,64,66,69], gap:[5,9] },
+    college: { notes:[57,60,62,65],    gap:[7,12] },
+    stair:   { notes:[52,55,57],       gap:[11,17] },
+    roof:    { notes:[57,61,62,64,66], gap:[6,10] },
+    corner:  { notes:[52,55,57,60,64], gap:[7,11] },
+    metro:   { notes:[50,53,57,60],    gap:[8,13] },
+    night:   { notes:[50,53,57],       gap:[10,16] },
     voicemail: null,
     silence: null,
-    end:     { notes:[62,66,69,74,78,81], gap:[6,10] }
+    end:     { notes:[57,62,64,66,69], gap:[7,11] }
   };
   function hz(n){ return 440 * Math.pow(2, (n - 69) / 12); }
   function makeVerb(){
-    var len = ctx.sampleRate * 3.5, b = ctx.createBuffer(2, len, ctx.sampleRate);
+    var len = ctx.sampleRate * 3, b = ctx.createBuffer(2, len, ctx.sampleRate);
     for(var ch = 0; ch < 2; ch++){
       var d = b.getChannelData(ch);
-      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
     }
     var cv = ctx.createConvolver(); cv.buffer = b;
-    var g = ctx.createGain(); g.gain.value = 0.4;
-    cv.connect(g); g.connect(master);
+    var soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1100;
+    var g = ctx.createGain(); g.gain.value = 0.28;
+    cv.connect(soft); soft.connect(g); g.connect(master);
     return cv;
   }
   function playNote(n, vel, when){
+    while(n > 69) n -= 12;
+    vel = vel * 0.8;
     var t = when || ctx.currentTime, f = hz(n);
     var out = ctx.createGain(); out.gain.value = 0;
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(3500, f * 5);
-    [[1,1],[2,.3],[3,.08],[4,.03]].forEach(function(p){
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(1400, f * 2.5); lp.Q.value = 0.5;
+    [[1,1],[2,.12]].forEach(function(p){
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine'; o.frequency.value = f * p[0]; g.gain.value = p[1];
       o.connect(g); g.connect(lp); o.start(t); o.stop(t + 7);
     });
     lp.connect(out); out.connect(master); out.connect(verb);
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(vel, t + 0.015);
-    out.gain.exponentialRampToValueAtTime(vel * 0.3, t + 0.9);
-    out.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
+    out.gain.linearRampToValueAtTime(vel, t + 0.05);
+    out.gain.exponentialRampToValueAtTime(vel * 0.35, t + 1.2);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 6);
   }
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
   function schedule(){
@@ -647,10 +650,10 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     var m = MOODS[scene];
     if(!m){ nextTimer = setTimeout(schedule, 1500); return; }
     var n = pick(m.notes);
-    playNote(n, 0.09 + Math.random() * 0.04);
-    if(Math.random() < 0.3){
+    playNote(n, 0.09 + Math.random() * 0.03);
+    if(Math.random() < 0.25){
       var n2 = pick(m.notes);
-      if(n2 !== n) playNote(n2 - 12 >= 45 ? n2 - 12 : n2, 0.05, ctx.currentTime + 0.4);
+      if(n2 !== n) playNote(n2 - 12 >= 45 ? n2 - 12 : n2, 0.05, ctx.currentTime + 0.5);
     }
     var gap = m.gap[0] + Math.random() * (m.gap[1] - m.gap[0]);
     nextTimer = setTimeout(schedule, gap * 1000);
@@ -705,8 +708,8 @@ var HUM_AT = 9.6, HUM_LEN = 11;
 
   function chime(){
     if(!soundOn || !ctx) return;
-    playNote(76, 0.12);
-    playNote(72, 0.1, ctx.currentTime + 0.38);
+    playNote(64, 0.12);
+    playNote(60, 0.1, ctx.currentTime + 0.4);
   }
 
   /* ---------- ring twice ---------- */
@@ -799,7 +802,7 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     unlock('#partE');
   });
 
-  /* ---------- light a lamp (shared wall when Supabase is set up) ---------- */
+  /* ---------- light a lamp (shared wall) ---------- */
   var shared = !!(SUPABASE_URL && SUPABASE_KEY), sharedLoaded = false, lampN = null, wallNotes = [];
   var lamp = $('#lamp'), lightBtn = $('#lightBtn'), noteBox = $('#noteBox'), note = $('#note'),
       err = $('#err'), count = $('#count'), notesWrap = $('#notes'), wall = $('#wall');
@@ -840,7 +843,7 @@ var HUM_AT = 9.6, HUM_LEN = 11;
     track('lit-lamp', 'Lit a lamp');
     if(shared){
       api('lamps', { method:'POST', minimal:true, body: JSON.stringify({ kind:'lamp' }) })
-        .then(function(r){ if(r.ok && lampN !== null) showCount(lampN + 1); })
+        .then(function(r){ if(r.ok){ showCount((lampN || 0) + 1); } })
         .catch(function(){});
     }
   });
